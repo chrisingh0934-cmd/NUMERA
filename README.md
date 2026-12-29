@@ -287,7 +287,7 @@ clipboard and persisted input, and never transmits data. Release builds are unsi
 
 ## Development duration
 
-DURATION_PLACEHOLDER
+Development took **1 h 32 min 41 s** of wall-clock time, measured from **2026-12-29 00:33:26 UTC** to the final release audit at **2026-12-29 02:06:07 UTC**.
 
 ## Third-party notices
 

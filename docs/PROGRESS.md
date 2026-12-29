@@ -17,7 +17,7 @@ application on Windows are marked accordingly.
 | 9 | Comprehensive automated testing | Complete — 299/299 passing | 2026-12-29 01:44 |
 | 10 | Production compilation and packaging | Complete — artifacts built and statically verified | 2026-12-29 01:44 |
 | 11 | Windows executable verification | **Not completed — Linux host has no Windows runtime.** Static verification performed; manual checklist provided | — |
-| 12 | Final release audit and artifact delivery | Complete, with above limitation stated | CHECKPOINT12_TIME |
+| 12 | Final release audit and artifact delivery | Complete, with above limitation stated | 2026-12-29 02:06 UTC |
 
 ## Checkpoint 1 — Architecture and repository initialization
 
@@ -143,4 +143,4 @@ Static verification performed instead (all on the final artifacts):
 
 ## Total development duration
 
-DURATION_PLACEHOLDER
+**1 h 32 min 41 s** of wall-clock time from 2026-12-29 00:33:26 UTC to the final release audit at 2026-12-29 02:06:07 UTC.
