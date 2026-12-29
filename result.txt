@@ -1,0 +1,44 @@
+﻿OS: Microsoft Windows NT 10.0.26100.0 | 64-bit process: True
+Runtime: 8.0.34
+Data directory: C:\Users\runneradmin\AppData\Local\NUMERA
+STEP OK: App.InitializeComponent (application resources loaded)
+STEP OK: services and MainViewModel constructed
+STEP OK: MainWindow XAML loaded
+STEP OK: MainWindow.Show
+CHECK OK: Window size is 404x620
+CHECK OK: Initial display is 0 (got '0')
+Initial theme: preference=System, effective=Light
+CHECK OK: Dark theme applies when selected
+CHECK OK: 2 Add 2 = 4 (got '4')
+CHECK OK: 10 Subtract 15 = −5 (got '−5')
+CHECK OK: 12 Multiply 12 = 144 (got '144')
+CHECK OK: 100 Divide 4 = 25 (got '25')
+CHECK OK: 0.1 + 0.2 = 0.3 (got '0.3')
+CHECK OK: 200 + 10% = 220 (got '220')
+CHECK OK: 5 + 2 = = = ends at 11 (got '11')
+CHECK OK: Square root of 81 = 9 (got '9')
+CHECK OK: Memory badge is active after MS
+CHECK OK: Memory recall returns 4 (got '4')
+CHECK OK: 8 / 0 enters an error state
+RENDER OK: 05-error-dark.png (808x1240, root 404x620)
+CHECK OK: Digit entry recovers from an error
+RENDER OK: 01-calculator-dark.png (808x1240, root 404x620)
+CHECK OK: History panel is open
+RENDER OK: 02-history-dark.png (808x1240, root 404x620)
+CHECK OK: Light theme applies when selected
+RENDER OK: 03-calculator-light.png (808x1240, root 404x620)
+RENDER OK: 04-history-light.png (808x1240, root 404x620)
+CHECK OK: Settings panel is open
+RENDER OK: 06-settings-light-top.png (808x1240, root 404x620)
+Settings scrolled to 392 of 392
+RENDER OK: 07-settings-light-lower.png (808x1240, root 404x620)
+ComboBox drop-down opened; items=6
+CHECK OK: Reset confirmation is open
+RENDER OK: 08-confirmation-light.png (808x1240, root 404x620)
+RENDER OK: 09-settings-dark-top.png (808x1240, root 404x620)
+STEP OK: System theme resolved to Light
+CHECK OK: System theme matches the Windows app theme
+STEP OK: window closed and placement persisted
+CHECK OK: Effective theme is concrete
+Screenshots written to D:\a\NUMERA\NUMERA\ci-ui-smoke
+RESULT: PASS
