@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- NUMERA Dark theme. Product palette values are fixed by the design specification. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#101318" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#20252D" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#282F39" />
+    <SolidColorBrush x:Key="SurfaceInsetBrush" Color="#161A20" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#171B21" />
+
+    <SolidColorBrush x:Key="KeyBrush" Color="#20252D" />
+    <SolidColorBrush x:Key="KeyFunctionBrush" Color="#1A1F26" />
+    <SolidColorBrush x:Key="KeyOperatorBrush" Color="#263B3B" />
+    <SolidColorBrush x:Key="KeyEqualsBrush" Color="#64E2BA" />
+    <SolidColorBrush x:Key="KeyEqualsForegroundBrush" Color="#0B1B17" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#64E2BA" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#64E2BA" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1D3A34" />
+    <SolidColorBrush x:Key="AccentContrastBrush" Color="#0B1B17" />
+
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F6FAFC" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#89949F" />
+
+    <SolidColorBrush x:Key="BorderBrush" Color="#2B323C" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#3B4552" />
+    <SolidColorBrush x:Key="ButtonOverlayBrush" Color="#18FFFFFF" />
+    <SolidColorBrush x:Key="ButtonPressOverlayBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="HoverSurfaceBrush" Color="#2C3440" />
+
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF8A8A" />
+    <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#3B2327" />
+    <SolidColorBrush x:Key="DangerFillBrush" Color="#C8463C" />
+    <SolidColorBrush x:Key="DangerFillForegroundBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="CloseHoverForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#B3000000" />
+
+    <SolidColorBrush x:Key="ToggleOffBrush" Color="#36404C" />
+    <SolidColorBrush x:Key="ToggleThumbBrush" Color="#F6FAFC" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#3F4A57" />
+
+    <SolidColorBrush x:Key="HistoryCardBrush" Color="#191E25" />
+    <SolidColorBrush x:Key="ToastBrush" Color="#2B323D" />
+    <SolidColorBrush x:Key="SecondaryButtonBrush" Color="#2A313C" />
+    <SolidColorBrush x:Key="SegmentSelectedBrush" Color="#2E3641" />
+
+    <SolidColorBrush x:Key="BrandTileBrush" Color="#1B222C" />
+    <SolidColorBrush x:Key="BrandTileBorderBrush" Color="#313B47" />
+</ResourceDictionary>
