@@ -16,7 +16,7 @@ The code is split so that all calculation, formatting, validation and persistenc
 | `NUMERA.Desktop/` | WPF application: `App.xaml`, views, view models, reusable controls, theme dictionaries, theme manager and platform adapters. Output assembly name: `NUMERA`. |
 | `NUMERA.Tests/` | xUnit test suite referencing `NUMERA.Core`. Runs on Linux and Windows. |
 | `NUMERA.Packaging/` | Release publish profiles, packaging scripts, installer sources and build helpers. |
-| `docs/` | Architecture, progress log, build guide, test report, release notes and UI previews. |
+| `docs/` | Architecture, progress log, build guide, test report, release notes, QA audit, and labelled design-reference images. |
 | `dist/` | Generated release artifacts (executable, portable ZIP, installer, checksums). Not committed to source control. |
 
 Dependency direction is strictly one-way:
@@ -43,7 +43,7 @@ NUMERA.Tests    ──►  NUMERA.Core
 - `MainViewModel` is the application shell. It owns the calculator snapshot, history collection, settings panel model, overlay navigation, status toast, confirmation dialog state and platform commands.
 - `CalculatorEngine` is the single source of truth for calculator state. The view model calls engine methods and then refreshes its bound properties from `CalculatorSnapshot`.
 - `RelayCommand` and `ObservableObject` are small local MVVM primitives. No MVVM framework is used.
-- The view (`MainWindow.xaml`) binds to the view model. Code-behind is limited to window-level concerns: keyboard routing, native clipboard access, window minimize/maximize/close, focus, title-bar integration and running animations. No arithmetic is implemented in event handlers.
+- The view (`MainWindow.xaml`) binds to the view model. Code-behind is limited to window-level concerns: keyboard routing, window minimize/maximize/close, focus, title-bar integration, overlay state and animations. Clipboard access and CSV save dialogs go through platform adapters (`IClipboardService`, `IFileDialogService`); settings/history views keep ComboBox mouse-wheel scrolling from changing preferences. No arithmetic is implemented in event handlers.
 - Services are constructed once in `App.xaml.cs` (composition root). The data directory can be redirected in tests, but the shipping app always uses `%LOCALAPPDATA%\NUMERA`.
 
 ## 5. Calculation engine
@@ -181,7 +181,7 @@ It rejects empty text, internal spaces, malformed grouping, multiple decimal poi
 | `memory.json` | Memory register (only when memory saving is enabled). |
 | `logs\crash.log` | Local-only crash diagnostics; never transmitted. |
 
-No file is written on application start unless the user changes a setting or a calculation completes.
+Files are written only when preferences change, calculations complete, memory changes, or the window closes. At startup, disabling saved history or saved memory removes the corresponding saved file; settings are not rewritten on launch.
 
 ### 7.2 Atomic writes and recovery
 
@@ -229,7 +229,7 @@ When history saving is disabled, the saved history file is removed on load/disab
 
 Additional derived tokens cover function keys, elevated panels, inputs, borders, inset surfaces, hover/pressed overlays, accent contrast text, danger text and toggle-off tracks. The equals key is the only large accent-filled surface; accent is otherwise limited to focus rings, active controls, the brand mark, memory badge and small selection accents. State is never communicated by color alone: memory uses an `M` badge with value, errors use a text message plus detail, active panels use a filled indicator and text labels, toggles use position and labels.
 
-Typography uses a `Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, Arial` fallback chain. The primary display shrinks in steps from 54 to 19 logical pixels as the formatted text grows, keeping long numbers inside the display without wrapping.
+Typography uses a `Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, Arial` fallback chain. The primary display picks a base size from 54 down to 17 logical pixels as the formatted text grows, and a `Viewbox` with `StretchDirection=DownOnly` scales it down further when the window is at its narrowest. Short results keep their full size; long results never wrap or clip.
 
 ### 8.2 Custom title bar and window chrome
 
@@ -237,20 +237,20 @@ Typography uses a `Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI, 
 
 ### 8.3 Reusable controls
 
-- `CalculatorButton` derives from `Button`. It supports corner radius, hover/press overlay animations, press scale, keyboard flash (`Flash()`) and visible focus rings. Duration is 120 ms (hover) or 90 ms (press); when `SystemParameters.ClientAreaAnimation` is false, all durations become zero.
-- `IconButton` styling shares the rounded overlay treatment for title-bar, panel and history actions.
-- `ToggleSwitch` is a custom `CheckBox` template: an animated pill with a sliding thumb, label and accessible on/off state. The state is readable from thumb position and the check mark, not color alone.
+- `CalculatorButton` derives from `Button`. It supports corner radius, hover/press overlay animations, press scale, keyboard flash (`Flash()`) and visible focus rings. Duration is 120 ms (hover), 90 ms (press) and roughly 170 ms (keyboard flash); when `SystemParameters.ClientAreaAnimation` is false, all durations become zero and states snap.
+- `CalculatorButton` key styles cover standard keys, function keys, operator keys, the accent-filled equals key, memory keys, pill/secondary/primary/danger action buttons, icon buttons and title-bar/window buttons.
+- `ToggleSwitch` is a custom `CheckBox` template: an animated pill with a sliding thumb and an accessible on/off state. State is shown by thumb position and track fill (never by color alone). Thumb travel animates over 140 ms; the template removes the unused content column when no label is set.
 - `SegmentedRadio` styling presents theme choices as a three-part segmented control using radio buttons for keyboard and screen-reader semantics.
-- `VectorIcons.xaml` stores geometry resources for window controls, backspace, history, settings, copy, clipboard, trash, close, check, import/use and chevrons.
+- `Themes/Icons.xaml` stores 24-unit stroke geometry resources for window controls, backspace, history, settings, copy, clipboard, trash, export, close, check, reset and chevrons. `Themes/Controls.xaml` also contains custom templates for ComboBox, ComboBoxItem, ScrollBar, ToolTip and repeating buttons.
 
 ### 8.4 Motion
 
-- Button hover: 120 ms overlay fade; press: 90 ms scale to 0.96 and overlay fade; keyboard input calls `Flash()` on the matching button using the same press visual.
-- Panels (History, Settings) slide and fade in over 160 ms and out over 120 ms with cubic easing; closing panels stop receiving input immediately.
-- Theme change cross-fades a non-hit-testable overlay from the previous background color over 160 ms after the resource dictionary swap, so input is never blocked.
+- Button hover: 120 ms overlay fade; press: 90 ms scale to 0.955 and overlay fade; keyboard input calls `Flash()` on the matching button using a short press overlay and scale pulse.
+- Panels (History, Settings) slide 30 px and fade in over 170 ms and out over 130 ms with cubic easing; closing panels stop receiving input immediately and collapse after the animation.
+- Theme change cross-fades a non-hit-testable overlay from the previous background color over 170 ms after the resource dictionary swap, so input is never blocked.
 - Confirmation scrim/card fades in over 120 ms.
-- Status toast uses a short 120 ms fade; auto-dismiss timing is handled by the view model.
-- All animations are short, independent of calculator state and never awaited before an engine call. `MotionPreferences.IsEnabled` reads `SystemParameters.ClientAreaAnimation`; all custom animation code uses zero duration when it is false, and panel visibility changes synchronously.
+- Status toast uses a 130 ms fade; auto-dismiss timing (2.8 s) is handled by the view model.
+- All custom animations are short, independent of calculator state and never awaited before an engine call. `MotionPreferences.IsEnabled` reads `SystemParameters.ClientAreaAnimation`; when it is false, custom animation durations become zero and states snap (panel/theme/confirmation visibility changes synchronously).
 
 ### 8.5 Overlay panels
 
@@ -258,7 +258,7 @@ History and Settings are full-content slide-over panels under the title bar. The
 
 ## 9. Keyboard handling
 
-`MainWindow.PreviewKeyDown` maps physical keys to view-model commands and marks recognized events handled so WPF does not also generate a button click or text input. Only this single event route is used, preventing duplicate input. Auto-repeat is honored for digits, Backspace and navigation; operator/equals-style keys ignore repeat events to avoid accidental repeated operations.
+`MainWindow.PreviewKeyDown` maps physical keys to view-model commands and marks recognized events handled so WPF does not also generate a button click or text input. Only this single event route is used, preventing duplicate input. Auto-repeat is honored for digits and Backspace; all other handled shortcuts ignore repeat events to avoid accidental repeated operations. The mapping targets a US keyboard layout; numeric keypad keys work independently of the main-keyboard layout.
 
 | Keys | Action |
 | --- | --- |
@@ -270,25 +270,25 @@ History and Settings are full-content slide-over panels under the title bar. The
 | `/`, numpad `/` | Divide |
 | `Enter`, numpad `Enter`, `=` | Equals |
 | `Backspace` | Delete last digit |
-| `Escape` | Clear all (`C`) |
+| `Escape` | Close the open History/Settings panel; otherwise clear all (`C`) |
 | `Delete` | Clear entry (`CE`) |
 | `Ctrl+C` | Copy current result |
 | `Ctrl+V` | Validate and paste number |
 
-Clipboard access is wrapped in the platform clipboard adapter; COM/access errors become a status message. While a confirmation dialog is open, `Escape` cancels and `Enter` confirms (unless focus is on Cancel), and calculator shortcuts are disabled.
+Clipboard access is wrapped in the platform clipboard adapter; COM/access errors become a status message. While a panel is open, calculator shortcuts are skipped and the panel's own controls handle Tab, arrows, Space and Enter; `Ctrl+C`/`Ctrl+V` apply only in calculator mode. `Enter` on a focused title-bar button activates that button instead of equals. While a confirmation dialog is open, focus cycles inside the dialog, `Escape` cancels, `Enter` confirms (or cancels when focus is on Cancel), Space activates the focused button, other calculator keys are blocked, and `Alt+F4` still closes the window.
 
 ## 10. Accessibility
 
-- Every interactive control has an `AutomationProperties.Name`; icon-only buttons also have tooltips and help text.
-- The display uses a polite live region. Error detail is exposed through help text and a status announcement when an error appears.
-- Tab order is logical: title-bar buttons, memory row, keypad row by row, then overlay controls. Focus rings are 2 px accent outlines with sufficient contrast, shown on keyboard focus.
-- All controls have hit areas of at least 40 logical pixels (keypad keys expand with the window; minimum window size keeps keys above 47 px tall and 67 px wide at 100% scale).
-- Text and control color pairs are checked in both themes; see `docs/TEST-REPORT.md`.
-- High contrast: the app follows its own palettes; Windows High Contrast users can still read text because content does not rely on images, and focus rings/labels remain visible. A dedicated high-contrast theme is not part of 1.0.0 (listed as a limitation).
+- Every interactive control has an `AutomationProperties.Name`; icon-only buttons also have tooltips and, where useful, help text. History action buttons include the result in their accessible names, and each history result exposes an expression/result/timestamp summary.
+- The display uses a polite live region whose accessible name contains the result, the expression, and full error detail when an error is shown. The toast text is also a polite live region. The error state is communicated by its text message, not only by red color.
+- Tab order is logical: title-bar buttons, memory row, keypad row by row, then overlay controls. The history list is skipped as a tab stop so focus goes directly to card actions. The history and settings panels open with focus on their Close button. Focus rings are 2 px accent outlines (white on filled equals/primary buttons and danger fill) shown on keyboard focus.
+- Keypad keys at the minimum window size (344 × 560 DIPs) measure about 72 × 44.4 DIPs; at the default size (404 × 620) they are about 87 × 51 DIPs. Memory keys are 32 DIPs tall; title-bar window buttons are 44 × 44 DIPs and panel icon buttons are 34 × 32 or 28 × 28 DIPs. Toggle switches have a 40 × 32 DIP hit area.
+- Contrast of the main text/background token pairs was calculated with the WCAG 2.x relative-luminance formula (see `docs/TEST-REPORT.md`): 17 of 18 pairs meet 4.5:1 (lowest passing pair 4.68:1). Light secondary text on the fixed `#F2F3F5` window background is 4.48:1, marginally under the 4.5:1 AA normal-text threshold; this follows directly from the mandated palette and is documented as a limitation.
+- High contrast: the app uses its own palettes; text remains readable because content does not rely on images, but Windows High Contrast themes are not followed automatically. A dedicated high-contrast theme and a full UI Automation screen-reader walkthrough were not run on Windows; both are listed as limitations.
 
 ## 11. Error containment and security
 
-- `App.xaml.cs` subscribes to `DispatcherUnhandledException`, `AppDomain.CurrentDomain.UnhandledException` and `TaskScheduler.UnobservedTaskException`. Unhandled exceptions are written to the local crash log and, where recovery is possible, shown in a plain error dialog instead of terminating silently.
+- `App.xaml.cs` subscribes to `DispatcherUnhandledException`, `AppDomain.CurrentDomain.UnhandledException` and `TaskScheduler.UnobservedTaskException`. UI-thread exceptions are logged, marked handled, and shown once in a plain recovery dialog; fatal background exceptions and unobserved task exceptions are logged locally. Crash records go to `%LOCALAPPDATA%\NUMERA\logs\crash.log` (rotated at 128 KB) and are never transmitted.
 - No `Process.Start`, reflection-based code evaluation, `CSharpScript`, network client or HTTP stack is used in application code.
 - Clipboard text is validated by `ClipboardNumberParser` before conversion to decimal.
 - Persisted files are parsed with `System.Text.Json` into strongly typed models; there is no binary formatter or type metadata.
@@ -297,11 +297,14 @@ Clipboard access is wrapped in the platform clipboard adapter; COM/access errors
 
 ## 12. Packaging and release pipeline
 
-Checkpoint 10–12 scripts live in `NUMERA.Packaging/`:
+Release scripts and installer sources live in `NUMERA.Packaging/`:
 
-- `publish-release.ps1` / `publish-release.sh`: restore, test, publish a self-contained single-file `win-x64` executable, create the portable ZIP, build the optional per-user installer, compute SHA-256 checksums and write a build manifest.
-- Publish properties: `SelfContained=true`, `PublishSingleFile=true`, `IncludeNativeLibrariesForSelfExtract=true`, `EnableCompressionInSingleFile=true`, `DebugType=none`, `GenerateDocumentationFile=false`, invariant globalization off (Windows needs culture data; decimal formatting itself is invariant).
-- The installer is an independent .NET 8 Windows executable that embeds the published `NUMERA.exe`, copies it under the per-user programs folder, creates Start Menu and optional desktop shortcuts, and registers an uninstall entry under `HKCU`. It requires no administrator rights. See `docs/BUILD.md` for verification status on the Linux build host.
+- `publish-release.sh` / `publish-release.ps1`: test, publish the self-contained single-file `win-x64` executable, create the portable ZIP, build the optional per-user installer when NSIS is available, and write `dist/SHA256SUMS.txt` and `dist/BUILD-MANIFEST.json`.
+- `generate_release_metadata.py` (Python 3 standard library) computes the Linux/macOS checksums and manifest; the PowerShell script writes the same files natively on Windows.
+- Publish properties: `SelfContained=true`, `PublishSingleFile=true`, `IncludeNativeLibrariesForSelfExtract=true`, `EnableCompressionInSingleFile=true`, `DebugType=None`, `DebugSymbols=false`, `PublishReadyToRun=false`. Invariant globalization is not enabled; decimal formatting in the engine is culture-invariant by design. The publish output contains exactly one file: `NUMERA.exe` (about 63 MiB; .NET 8 runtime and WPF native libraries are bundled and self-extracted by the apphost at launch).
+- The portable ZIP contains a top-level `NUMERA-Portable-v1.0.0-win-x64/` folder with `NUMERA.exe`, `README.txt` and `THIRD-PARTY-NOTICES.txt`.
+- The installer source is `NUMERA.Packaging/installer/NUMERA.nsi` (NSIS 3.x, Unicode, solid LZMA, MUI2). It runs as `asInvoker`, installs per user under `%LOCALAPPDATA%\Programs\NUMERA`, creates Start Menu shortcuts and a `HKCU` uninstall entry, offers an optional Desktop shortcut, and writes `Uninstall.exe`. The uninstaller asks whether to delete `%LOCALAPPDATA%\NUMERA` and keeps user data in silent mode. The installer uses a 32-bit NSIS stub with an x64 OS check; the bundled application is x64.
+- Release executables and the installer are unsigned (no Authenticode certificate); `dist/BUILD-MANIFEST.json` records this. Verification status on the Linux build host is documented in `docs/TEST-REPORT.md`.
 
 ## 13. Extensibility
 
