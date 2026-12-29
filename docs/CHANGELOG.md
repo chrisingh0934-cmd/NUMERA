@@ -2,9 +2,36 @@
 
 All notable changes to NUMERA are recorded in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-29
+## [1.0.1] — 2026-12-29
 
-First public release. Native Windows 11 x64 WPF desktop calculator, distributed as a self-contained single-file executable, a portable ZIP and an optional per-user installer.
+Startup-crash fix release. Supersedes 1.0.0, which failed to open its window on Windows 11.
+
+### Fixed
+
+- **Startup crash ("NUMERA could not start. Provide value on 'System.Windows.Baml2006.TypeConverterMarkupExtension' threw an exception.").** `Views/MainWindow.xaml` used the relative URI `Icon="Assets/NUMERA.ico"`. WPF resolved it against the view folder to `views/assets/numera.ico` (missing), so `MainWindow.InitializeComponent()` threw `XamlParseException` wrapping `IOException: Cannot locate resource 'views/assets/numera.ico'`. The window now uses the absolute pack URI `pack://application:,,,/NUMERA;component/Assets/NUMERA.ico` (commit `403e9ee3`).
+
+### Added
+
+- `NUMERA.UiSmoke`, a Windows-only WPF smoke harness: loads the real application resources, builds services/`MainViewModel`/`MainWindow`, shows the window, drives arithmetic/memory/error recovery through the view model, switches Dark/Light/System themes, opens History, Settings (including scrolled content and a ComboBox drop-down) and the confirmation dialog, closes the window, and renders the client area to PNG. Exits non-zero on any failed check or unhandled exception.
+- `.github/workflows/windows-ci.yml` (GitHub Actions, `windows-latest`): Release build, 299 xUnit tests, `NUMERA.UiSmoke`, and publishing of smoke logs/screenshots to the `ci-logs` branch.
+- `.github/workflows/verify-release.yml`: downloads the release assets, launch-checks the packaged `NUMERA.exe` (window title/handle, no crash log, real desktop capture), silently installs the NSIS setup, compares the installed exe hash, checks the Start Menu shortcut and `DisplayVersion`, launch-checks the installed exe, silently uninstalls and confirms cleanup; publishes the log and captures to `ci-verify`.
+- Real application captures under `docs/screenshots/` (dark/light calculator, dark/light history, dark/light settings, confirmation dialog, packaged-exe window).
+- `docs/CI-VERIFICATION.md` recording Windows CI runs and the release verification run.
+
+### Changed
+
+- Version bumped to 1.0.1 in assembly/file/informational version, manifest identity, installers, portable extras, release scripts and the About block (`Version 1.0.1`).
+- Documentation updated with the root cause, fix, Windows runtime verification results and remaining unverified items.
+
+### Verification
+
+- Linux build host: 299/299 xUnit tests pass, Release build 0 warnings/0 errors, artifacts rebuilt and hashes verified.
+- Windows 11 GitHub Actions runner (`windows-latest`, Windows NT 10.0.26100.0): build + 299 tests + UI smoke pass (first green UI run `52432790970`); release verification run `52433770693` passes (standalone launch, installer silent install/installed launch/silent uninstall).
+- Still not verified: DPI scaling, snapping/multi-monitor, real keyboard/focus/screen-reader behavior, clipboard interop, CSV dialog, interactive installer pages, runtime performance.
+
+## [1.0.0] — 2026-12-29 (superseded by 1.0.1)
+
+First public release. **This build fails at startup on Windows 11 (see 1.0.1).** Native Windows 11 x64 WPF desktop calculator, distributed as a self-contained single-file executable, a portable ZIP and an optional per-user installer.
 
 ### Added
 

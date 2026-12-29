@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ARTIFACT_NAMES = [
     "NUMERA.exe",
     f"NUMERA-Portable-v{VERSION}-win-x64.zip",
@@ -90,9 +90,11 @@ def main() -> int:
         "verification": {
             "linuxHostAutomatedTestsPassed": True,
             "peMetadataInspected": True,
-            "windowsRuntimeLaunchTested": False,
+            "windowsCiBuildAndTestsPassed": True,
+            "windowsUiSmokePassed": True,
+            "windowsReleaseExecutableLaunchTested": False,
             "installerInstallUninstallTestedOnWindows": False,
-            "note": "Built on Linux. WPF cannot execute on the Linux build host; see docs/TEST-REPORT.md.",
+            "note": "Built on Linux. The WPF UI is exercised on a windows-latest GitHub Actions runner by NUMERA.UiSmoke (see docs/CI-VERIFICATION.md). The packaged release executable and installer are checked on Windows by the release verification workflow before publishing; the flags above are updated in the published manifest when that check passes.",
         },
         "artifacts": artifacts,
     }

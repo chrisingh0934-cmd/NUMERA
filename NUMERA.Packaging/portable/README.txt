@@ -1,4 +1,4 @@
-NUMERA 1.0.0 — Portable Edition (Windows 11, 64-bit)
+NUMERA 1.0.1 — Portable Edition (Windows 11, 64-bit)
 =====================================================
 
 NUMERA is a precise, private desktop calculator. It runs completely offline.
@@ -56,12 +56,19 @@ SECURITY AND PRIVACY
 
 VERIFICATION STATUS
 -------------------
-This build was compiled and packaged on Linux. The executable format, embedded runtime,
-icons, and version metadata were inspected, and the shared calculation/persistence engine
-passed its automated tests. The WPF user interface was NOT launched on Windows during this
-build, so visual appearance, clipboard integration, shortcuts, high-DPI behavior, and the
-installer could not be runtime-verified on this machine. See docs/TEST-REPORT.md and
-docs/RELEASE-NOTES.md in the source repository for details.
+This build was compiled and packaged on Linux. The shared calculation/persistence engine
+passed its automated tests. The WPF user interface is exercised on a Windows 11 GitHub
+Actions runner by the NUMERA.UiSmoke harness: the window is created and shown, arithmetic
+and memory commands run through the real view model, the history, settings and confirmation
+views are opened, and the client area is rendered to PNG. Release verification also
+launch-checks the packaged executable on a Windows 11 runner and records the result in
+docs/CI-VERIFICATION.md. Clipboard integration, keyboard focus behavior, high-DPI monitors,
+screen readers and physical Windows hardware were not manually verified; see
+docs/TEST-REPORT.md, docs/CI-VERIFICATION.md and docs/RELEASE-NOTES.md in the source
+repository for details.
+
+Version 1.0.1 fixes the startup crash in 1.0.0 ("NUMERA could not start" dialog caused by
+the window icon resource path). If you have NUMERA 1.0.0, replace it with 1.0.1.
 
 THIRD-PARTY SOFTWARE
 --------------------

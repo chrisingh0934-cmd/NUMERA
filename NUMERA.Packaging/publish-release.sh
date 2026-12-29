@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds every NUMERA 1.0.0 release artifact on Linux or macOS.
+# Builds every NUMERA 1.0.1 release artifact on Linux or macOS.
 # Usage: NUMERA.Packaging/publish-release.sh
 # Optional environment:
 #   MAKENSIS=/path/to/makensis   NSIS compiler (skipped with a warning when absent)
 #   NSISDIR=/path/to/nsis/share  Only needed for a relocated NSIS installation
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 

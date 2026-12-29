@@ -2,45 +2,82 @@
 
 <h1 align="center">NUMERA — Premium Desktop Calculator</h1>
 
-<p align="center">A precise, minimalist, offline calculator for Windows 11. Native C# / .NET 8 / WPF. Version 1.0.0.</p>
+<p align="center">A precise, minimalist, offline calculator for Windows 11. Native C# / .NET 8 / WPF. Version 1.0.1.</p>
 
 NUMERA is a self-contained native Windows desktop calculator: a decimal-accurate immediate-execution engine, a
 calm two-theme interface with its own vector icon set, persistent memory and history, CSV export, full keyboard
 control and thoughtful accessibility. It needs no installer, runtime download, account, browser, server or network.
 
-## Download NUMERA 1.0.0
+> **NUMERA 1.0.1 fixes the startup crash of 1.0.0.** Version 1.0.0 closed immediately with a "NUMERA could not start."
+> dialog (`Provide value on 'System.Windows.Baml2006.TypeConverterMarkupExtension' threw an exception.`). The cause
+> was the relative window-icon path `Assets/NUMERA.ico` in `Views/MainWindow.xaml`, which WPF resolved to the
+> non-existent `views/assets/numera.ico`. The icon now uses the absolute pack URI
+> `pack://application:,,,/NUMERA;component/Assets/NUMERA.ico`. Download **1.0.1** below; the 1.0.0 release is kept
+> only for history and is marked superseded.
 
-Release page: **<https://github.com/chrisingh0934-cmd/NUMERA/releases/tag/v1.0.0>**
+## Download NUMERA 1.0.1
+
+Release page: **<https://github.com/chrisingh0934-cmd/NUMERA/releases/tag/v1.0.1>**
 
 | Download | Size | Description |
 | --- | ---: | --- |
-| **[NUMERA.exe](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.0/NUMERA.exe)** | 66,149,164 bytes (63.08 MiB) | Primary download. Self-contained single-file Windows x64 executable. Save it anywhere and run. |
-| [NUMERA-Portable-v1.0.0-win-x64.zip](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.0/NUMERA-Portable-v1.0.0-win-x64.zip) | 60,551,854 bytes (57.75 MiB) | Portable ZIP with `NUMERA.exe`, `README.txt` and `THIRD-PARTY-NOTICES.txt`. |
-| [NUMERA-Setup-v1.0.0-win-x64.exe](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.0/NUMERA-Setup-v1.0.0-win-x64.exe) | 60,016,385 bytes (57.24 MiB) | Optional per-user installer (NSIS 3.09); no administrator rights required. |
-| [SHA256SUMS.txt](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.0/SHA256SUMS.txt) | — | Checksums for all release files. |
-| [BUILD-MANIFEST.json](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.0/BUILD-MANIFEST.json) | — | Build metadata, signing status and verification flags. |
+| **[NUMERA.exe](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.1/NUMERA.exe)** | 66,149,217 bytes (63.08 MiB) | Primary download. Self-contained single-file Windows x64 executable. Save it anywhere and run. |
+| [NUMERA-Portable-v1.0.1-win-x64.zip](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.1/NUMERA-Portable-v1.0.1-win-x64.zip) | 60,551,671 bytes (57.75 MiB) | Portable ZIP with `NUMERA.exe`, `README.txt` and `THIRD-PARTY-NOTICES.txt`. |
+| [NUMERA-Setup-v1.0.1-win-x64.exe](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.1/NUMERA-Setup-v1.0.1-win-x64.exe) | 60,019,941 bytes (57.24 MiB) | Optional per-user installer (NSIS 3.09); no administrator rights required. |
+| [SHA256SUMS.txt](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.1/SHA256SUMS.txt) | — | Checksums for all release files. |
+| [BUILD-MANIFEST.json](https://github.com/chrisingh0934-cmd/NUMERA/releases/download/v1.0.1/BUILD-MANIFEST.json) | — | Build metadata, signing status and verification flags. |
 
 ```text
-f565f46ec471e21f1fbd942b48b377eb98c4425a631fe2cf92d292aeee54b190  NUMERA.exe
-337c584c039cc5bc1fe4526c1a87a480676bd1e20aa2d5f11dadf74c06086435  NUMERA-Portable-v1.0.0-win-x64.zip
-c3fc8185b234d03983dd4652db4cd051b88045d3a3393fdae57f36f54623dd76  NUMERA-Setup-v1.0.0-win-x64.exe
+3175b9a65368a6795b063b88bf302893efd6f4f88e0e42066842de2fc7693195  NUMERA.exe
+1e1412437d225a9c296c307d9d14fc8f6219b22460dcbd701ba88c5087e9befa  NUMERA-Portable-v1.0.1-win-x64.zip
+e2384588bd17c0cdb9bfffa97d00a9dd103cbe1906c49b16a0f251aeccd62324  NUMERA-Setup-v1.0.1-win-x64.exe
 ```
 
-> **Verification status — please read.** NUMERA 1.0.0 was built and cross-compiled on Linux with .NET SDK 8.0.428.
-> **299/299 automated tests pass**, the Release solution builds with 0 warnings/0 errors, and the executable, ZIP,
-> installer, PE metadata and checksums were inspected. **The WPF interface was not launched on Windows in the build
-> environment**, so the real UI, DPI scaling, installer execution, clipboard, screen-reader output and performance
-> numbers are *not* runtime-verified, and there are **no real application screenshots**. Images below are clearly
-> labelled software-rendered design references, not runtime screenshots. See [TEST-REPORT.md](docs/TEST-REPORT.md)
-> and [QA-AUDIT.md](docs/QA-AUDIT.md) for the exact record.
+> **Verification status — please read.** NUMERA 1.0.1 was built and cross-compiled on Linux (Ubuntu 24.04.5) with
+> .NET SDK 8.0.428. **299/299 automated tests pass**, the Release solution builds with 0 warnings/0 errors, and the
+> same source was built and tested on a **Windows 11 GitHub Actions runner** (`windows-latest`,
+> `Microsoft Windows NT 10.0.26100.0`, .NET 8.0.34). On that runner the **NUMERA.UiSmoke** harness loaded the real
+> WPF application, created and showed `MainWindow`, drove calculations and memory through the real view model,
+> switched themes, opened the History, Settings and confirmation views, opened a Settings drop-down, and rendered the
+> client area to PNG — run `52432790970` (**pass**; later re-runs on the same UI passed as well). The packaged
+> **release assets** were then checked on a Windows 11 runner before publishing (run `52433770693`, **pass**):
+> `NUMERA.exe` started with a visible window titled `NUMERA`, no crash log was written, the installer performed a
+> silent per-user install (installed exe SHA-256 identical, Start Menu shortcut present, `DisplayVersion 1.0.1`), the
+> installed executable started the same way, and the silent uninstall removed the exe, shortcut and registry entry.
 >
-> The binaries are **not code-signed**; Windows SmartScreen may show an unknown-publisher warning. Verify the SHA-256
-> checksum before running.
+> **Not verified:** DPI scaling at 100–200%, window snapping/multi-monitor, real keyboard/focus/screen-reader
+> behavior, clipboard interoperability, the CSV save dialog, the interactive installer wizard and its data-retention
+> prompt, or runtime performance numbers were not tested on a physical PC. The binaries are **not code-signed**;
+> Windows SmartScreen may show an unknown-publisher warning. Verify the SHA-256 checksum before running. See
+> [TEST-REPORT.md](docs/TEST-REPORT.md) and [CI-VERIFICATION.md](docs/CI-VERIFICATION.md) for the exact record.
+
+## Real application captures (NUMERA 1.0.1 verification)
+
+These images were produced by the running application, not by a mockup tool. The first seven are client-area renders
+from the WPF window made by `NUMERA.UiSmoke` on the GitHub Actions Windows 11 runner (run `52432790970`); the last is
+a real desktop capture of the packaged `NUMERA.exe` window taken by the release verification workflow (run
+`52433770693`).
+
+| Calculator — Dark | Calculator — Light |
+| :---: | :---: |
+| ![NUMERA calculator, dark theme, running in WPF](docs/screenshots/calculator-dark.png) | ![NUMERA calculator, light theme, running in WPF](docs/screenshots/calculator-light.png) |
+
+| History — Dark | History — Light |
+| :---: | :---: |
+| ![NUMERA history panel, dark theme](docs/screenshots/history-dark.png) | ![NUMERA history panel, light theme](docs/screenshots/history-light.png) |
+
+| Settings — Light | Settings — Dark |
+| :---: | :---: |
+| ![NUMERA settings panel, light theme](docs/screenshots/settings-light.png) | ![NUMERA settings panel, dark theme](docs/screenshots/settings-dark.png) |
+
+| Confirmation dialog — Light | Packaged NUMERA.exe window (Windows 11 runner) |
+| :---: | :---: |
+| ![NUMERA reset preferences confirmation dialog](docs/screenshots/confirmation-light.png) | ![The packaged NUMERA.exe running with its window visible](docs/screenshots/packaged-exe-window.png) |
 
 ## Design references (not runtime screenshots)
 
-These images were rendered from the palette, spacing and typography specifications with Selawik standing in for
-Segoe UI Variable. They are **design references, not screenshots of the running WPF app**.
+These earlier images were rendered from the palette, spacing and typography specifications with Selawik standing in
+for Segoe UI Variable. They are **design references**, kept for comparison with the real captures above.
 
 | Calculator — Dark | Calculator — Light |
 | :---: | :---: |
@@ -90,12 +127,13 @@ The original application icon (sigma and decimal point on a deep ink tile) is ge
 
 ### Installer (optional)
 
-1. Run `NUMERA-Setup-v1.0.0-win-x64.exe` as a normal user (no UAC prompt).
+1. Run `NUMERA-Setup-v1.0.1-win-x64.exe` as a normal user (no UAC prompt).
 2. Accept the default folder `%LOCALAPPDATA%\Programs\NUMERA` and choose whether to add a Desktop shortcut (off by default).
 3. The wizard adds Start Menu shortcuts (NUMERA and Uninstall NUMERA) and an HKCU entry under **Settings → Apps**.
 4. Uninstall from Settings → Apps or the Start Menu. The uninstaller asks whether to delete `%LOCALAPPDATA%\NUMERA`; silent uninstalls keep your data.
 
-The portable executable never requires the installer. Close NUMERA before installing or uninstalling.
+The portable executable never requires the installer. Close NUMERA before installing or uninstalling. If you used
+1.0.0, uninstall it (or replace its `NUMERA.exe`) before installing 1.0.1.
 
 ## Using NUMERA
 
@@ -135,9 +173,11 @@ Digits and Backspace auto-repeat; operators, equals, unary and memory keys ignor
 | `4 1/x` | `0.25` |
 | `5 + 2 = = =` | `7`, then `9`, then `11` |
 
-Unit tests verify these against the actual engine on the build host. Paste accepts plain, signed, grouped and
-scientific numbers; malformed text or out-of-range values are rejected with a friendly status message and no
-state change.
+Unit tests verify these against the actual engine on Linux and Windows CI; the Windows UI smoke harness also drives
+`2 + 2 = 4`, `10 − 15 = −5`, `12 × 12 = 144`, `100 ÷ 4 = 25`, `0.1 + 0.2 = 0.3`, `200 + 10% = 220`, repeated equals,
+`√81 = 9`, memory store/recall, division-by-zero error and recovery through the real view model. Paste accepts
+plain, signed, grouped and scientific numbers; malformed text or out-of-range values are rejected with a friendly
+status message and no state change.
 
 ### Precision and rounding
 
@@ -188,8 +228,9 @@ produce a non-fatal status message. Nothing is ever uploaded.
 NUMERA.Core      net8.0          Decimal engine, formatting, clipboard parser, settings/history/memory/window placement services
 NUMERA.Desktop   net8.0-windows  WPF views, MVVM view models, controls, themes, platform adapters (clipboard, dialogs, theme, motion)
 NUMERA.Tests     net8.0          xUnit tests (299 cases)
+NUMERA.UiSmoke   net8.0-windows  Windows-only WPF smoke harness used by GitHub Actions (window, commands, panels, screenshots)
 NUMERA.Packaging scripts, NSIS installer source, portable extras, release metadata
-docs/            architecture, progress log, build guide, test report, release notes, QA audit, design references
+docs/            architecture, progress log, build guide, test report, release notes, QA audit, screenshots, design references
 scripts/         icon generator (Pillow, development only)
 ```
 
@@ -210,6 +251,14 @@ dotnet test NUMERA.Tests/NUMERA.Tests.csproj -c Release --nologo -v minimal
 
 Expected: build 0 warnings / 0 errors; tests **299 passed, 0 failed, 0 skipped**.
 
+Windows UI smoke harness (runs on Windows 11 only):
+
+```powershell
+dotnet build NUMERA.UiSmoke\NUMERA.UiSmoke.csproj -c Release --nologo -v minimal
+.\NUMERA.UiSmoke\bin\Release\net8.0-windows\NUMERA.UiSmoke.exe --out ui-smoke-output
+# result.txt ends with "RESULT: PASS"; PNG renders are written next to it
+```
+
 Full release pipeline (tests → single-file publish → portable ZIP → NSIS installer → checksums + manifest):
 
 ```bash
@@ -220,13 +269,15 @@ MAKENSIS=/path/to/makensis NUMERA.Packaging/publish-release.sh
 powershell -ExecutionPolicy Bypass -File .\NUMERA.Packaging\publish-release.ps1
 ```
 
-The Linux script produced the delivered artifacts. The PowerShell script and the NSIS runtime actions were not
-executed on Windows in the build environment. Step-by-step instructions, publish flags, verification commands and a
-manual Windows test checklist are in [BUILD.md](docs/BUILD.md).
+The Linux script produced the delivered artifacts; release verification of the packaged exe and installer runs on
+Windows in GitHub Actions. Step-by-step instructions, publish flags, verification commands and the remaining manual
+Windows test checklist are in [BUILD.md](docs/BUILD.md).
 
-## Automated tests
+## Automated tests and Windows verification
 
-Final run on Linux (Ubuntu 24.04.5, .NET SDK 8.0.428): **299 passed, 0 failed, 0 skipped** (202 ms VSTest duration).
+Linux build host (Ubuntu 24.04.5, .NET SDK 8.0.428): **299 passed, 0 failed, 0 skipped**. Windows 11 GitHub Actions
+runner (.NET 8.0.34): same **299 passed**, plus the WPF UI smoke harness **PASS** and the release-asset verification
+**PASS**.
 
 | Suite | Cases |
 | --- | ---: |
@@ -242,42 +293,49 @@ Final run on Linux (Ubuntu 24.04.5, .NET SDK 8.0.428): **299 passed, 0 failed, 0
 | **Total** | **299** |
 
 Two real engine/formatter defects were found by tests during development (scientific exponent off by one below 1;
-clipboard parser accepting internal spaces) and fixed with regression tests. Other defects found during desktop
-review and their fixes are listed in [TEST-REPORT.md](docs/TEST-REPORT.md#5-defects-found-and-corrected-during-development).
-No WPF UI tests could be executed on Linux.
+clipboard parser accepting internal spaces) and fixed with regression tests. The startup crash reported on Windows 11
+after the 1.0.0 release was reproduced on the Windows CI runner, fixed with an absolute icon pack URI, and guarded by
+the `NUMERA.UiSmoke` harness. Other defects found during desktop review and their fixes are listed in
+[TEST-REPORT.md](docs/TEST-REPORT.md#5-defects-found-and-corrected).
 
 ## Verification, limitations and performance
 
-**Verified here:** Release build (0 warnings/0 errors), 299 automated tests, single-file publish (one file, 66,149,164
-bytes), PE32+ x86-64 GUI executable with 9 icon sizes, manifest, version metadata and embedded WPF native libraries;
-portable ZIP contents and hash; NSIS 3.09 installer archive containing `NUMERA.exe` (hash matches) and generated
-`Uninstall.exe`; `asInvoker` manifest on both; unsigned status; `sha256sum -c` all OK; theme contrast ratios calculated.
+**Verified (release 1.0.1):** Linux Release build (0 warnings/0 errors), 299 automated tests, single-file publish
+(66,149,217 bytes), PE32+ x86-64 GUI executable with 9 icon sizes, manifest, version metadata `1.0.1.0` and embedded
+WPF native libraries; portable ZIP contents and hash; NSIS 3.09 installer archive containing `NUMERA.exe` (hash
+matches) and generated `Uninstall.exe`; `asInvoker` manifest on both; unsigned status; `sha256sum -c` all OK; theme
+contrast ratios calculated. On a Windows 11 GitHub Actions runner: solution build and 299 tests pass; `NUMERA.UiSmoke`
+shows the real WPF window, drives arithmetic/memory/error recovery through the real view model, switches themes,
+opens History/Settings/confirmation views and a ComboBox drop-down, and renders 9 PNGs; the packaged `NUMERA.exe`
+launches with a visible `NUMERA` window and no crash log; the installer silently installs, writes the shortcut and
+registry entry (`DisplayVersion 1.0.1`), the installed exe launches identically, and silent uninstall removes the
+files, shortcut and registry key.
 
-**Not verified here:** launching `NUMERA.exe` or the WPF UI; real rendering/screenshots; light/dark visual review;
-100–200% DPI scaling; resizing, snapping, full-screen, multi-monitor restore; keyboard/focus/screen-reader behavior;
-clipboard interop; system-theme live updates; CSV save dialog; installer install/uninstall/shortcuts/registry; cold
-startup, input latency, idle CPU and memory use. No runtime performance numbers are claimed. Design targets remain
-≤ ~2 s cold start and <50 ms input feedback.
+**Not verified:** DPI scaling at 100–200%; resizing, snapping, full-screen and multi-monitor restore; real
+keyboard/focus/screen-reader behavior; clipboard interop; system-theme live updates; CSV save dialog; interactive
+installer wizard and data-retention prompt; cold startup, input latency, idle CPU and memory use. No runtime
+performance numbers are claimed. Design targets remain ≤ ~2 s cold start and <50 ms input feedback.
 
 **Known limitations:** unsigned binaries (SmartScreen warning expected); 32-bit NSIS installer stub with x64 OS
 check; light secondary text on the fixed `#F2F3F5` window background is 4.48:1 (marginal vs. WCAG AA 4.5:1); no
 dedicated High Contrast theme; keyboard punctuation shortcuts target a US layout; no scientific/trigonometric
 functions, unit conversion or programmer mode; local-only history with no backup/sync.
 
-See [TEST-REPORT.md](docs/TEST-REPORT.md) for the full verification record and [QA-AUDIT.md](docs/QA-AUDIT.md) for
-the requirement-by-requirement audit.
+See [TEST-REPORT.md](docs/TEST-REPORT.md) for the full verification record, [CI-VERIFICATION.md](docs/CI-VERIFICATION.md)
+for the Windows Actions runs, and [QA-AUDIT.md](docs/QA-AUDIT.md) for the requirement-by-requirement audit.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, calculation semantics, precision, persistence, themes, keyboard, accessibility, packaging |
-| [PROGRESS.md](docs/PROGRESS.md) | Checkpoint-by-checkpoint development log |
+| [PROGRESS.md](docs/PROGRESS.md) | Checkpoint-by-checkpoint development log, including the 1.0.1 startup-fix follow-up |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Release change history |
 | [BUILD.md](docs/BUILD.md) | Build, publish, installer and manual Windows verification checklist |
-| [TEST-REPORT.md](docs/TEST-REPORT.md) | Executed tests, static artifact inspection, defect log, unverified items |
-| [RELEASE-NOTES.md](docs/RELEASE-NOTES.md) | 1.0.0 release notes, installation, limitations |
-| [QA-AUDIT.md](docs/QA-AUDIT.md) | Requirement-by-requirement final quality audit |
+| [TEST-REPORT.md](docs/TEST-REPORT.md) | Executed tests, Windows CI runtime results, artifact inspection, defect log, unverified items |
+| [CI-VERIFICATION.md](docs/CI-VERIFICATION.md) | GitHub Actions runs: Windows build/tests, UI smoke harness, release-asset launch/install checks |
+| [RELEASE-NOTES.md](docs/RELEASE-NOTES.md) | 1.0.1 release notes, the 1.0.0 startup fix, installation, limitations |
+| [QA-AUDIT.md](docs/QA-AUDIT.md) | Requirement-by-requirement quality audit with 1.0.1 addendum |
 
 ## Privacy and security
 
@@ -287,7 +345,10 @@ clipboard and persisted input, and never transmits data. Release builds are unsi
 
 ## Development duration
 
-Development took **1 h 32 min 41 s** of wall-clock time, measured from **2026-12-29 00:33:26 UTC** to the final release audit at **2026-12-29 02:06:07 UTC**.
+Initial 1.0.0 development took **1 h 32 min 41 s** of wall-clock time, from **2026-12-29 00:33:26 UTC** to the
+initial release audit at **2026-12-29 02:06:07 UTC**. The 1.0.1 follow-up (diagnosis of the reported startup crash,
+Windows UI smoke harness, fix, rebuild and release verification) took about **37 minutes**, from roughly
+**02:10 UTC** to **02:47 UTC** on the same day; see [PROGRESS.md](docs/PROGRESS.md).
 
 ## Third-party notices
 

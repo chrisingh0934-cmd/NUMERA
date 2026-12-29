@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Builds the NUMERA 1.0.0 release artifacts on Windows (PowerShell 5.1 or PowerShell 7+).
+Builds the NUMERA 1.0.1 release artifacts on Windows (PowerShell 5.1 or PowerShell 7+).
 
 .DESCRIPTION
 Runs the automated tests, publishes the self-contained single-file win-x64 executable, creates the
@@ -10,7 +10,7 @@ checksums plus a build manifest into dist/.
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [string]$MakeNsisPath = ""
 )
 

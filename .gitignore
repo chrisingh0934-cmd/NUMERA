@@ -25,3 +25,11 @@ tools/
 
 # Local crash logs or data files
 *.log
+
+# Local CI diagnostics and staging
+ci-screenshots/
+ci-verify/
+verify-output/
+verify-assets/
+ui-smoke-output/
+artifacts/

@@ -12,7 +12,7 @@ SetCompressor /SOLID lzma
 !include "x64.nsh"
 
 !define PRODUCT_NAME "NUMERA"
-!define PRODUCT_VERSION "1.0.0"
+!define PRODUCT_VERSION "1.0.1"
 !define PRODUCT_PUBLISHER "NUMERA"
 !define PRODUCT_EXE "NUMERA.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\NUMERA"
@@ -30,11 +30,11 @@ RequestExecutionLevel user
 Icon "../../NUMERA.Desktop/Assets/NUMERA.ico"
 UninstallIcon "../../NUMERA.Desktop/Assets/NUMERA.ico"
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey /LANG=1033 "FileDescription" "NUMERA ${PRODUCT_VERSION} Setup"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.0.0.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.0.1.0"
 VIAddVersionKey /LANG=1033 "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (c) 2026 NUMERA"
 VIAddVersionKey /LANG=1033 "OriginalFilename" "NUMERA-Setup-v${PRODUCT_VERSION}-win-x64.exe"

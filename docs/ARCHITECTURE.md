@@ -1,6 +1,6 @@
 # NUMERA Architecture
 
-Version 1.0.0 · Last updated 2026-12-29
+Version 1.0.1 · Last updated 2026-12-29
 
 ## 1. Overview
 
@@ -15,8 +15,10 @@ The code is split so that all calculation, formatting, validation and persistenc
 | `NUMERA.Core/` | Calculation engine, decimal math, number formatting, clipboard validation, settings/history/memory models and services, window-placement logic. No WPF or Windows-only dependencies. |
 | `NUMERA.Desktop/` | WPF application: `App.xaml`, views, view models, reusable controls, theme dictionaries, theme manager and platform adapters. Output assembly name: `NUMERA`. |
 | `NUMERA.Tests/` | xUnit test suite referencing `NUMERA.Core`. Runs on Linux and Windows. |
+| `NUMERA.UiSmoke/` | Windows-only WPF smoke harness (`net8.0-windows`, console exe) referencing `NUMERA.Desktop`. Used by GitHub Actions to load the real application resources, show `MainWindow`, drive the view model, open panels/dialogs, render PNG captures and fail on unhandled exceptions. |
+| `.github/workflows/` | `windows-ci.yml` (build, tests, UI smoke, publish diagnostics to branch `ci-logs`) and `verify-release.yml` (launch/install/uninstall verification of packaged assets, publish to branch `ci-verify`). |
 | `NUMERA.Packaging/` | Release publish profiles, packaging scripts, installer sources and build helpers. |
-| `docs/` | Architecture, progress log, build guide, test report, release notes, QA audit, and labelled design-reference images. |
+| `docs/` | Architecture, progress log, build guide, test report, release notes, QA audit, CI verification, real application captures (`docs/screenshots/`), and labelled design-reference images. |
 | `dist/` | Generated release artifacts (executable, portable ZIP, installer, checksums). Not committed to source control. |
 
 Dependency direction is strictly one-way:
@@ -24,6 +26,7 @@ Dependency direction is strictly one-way:
 ```
 NUMERA.Desktop  ──►  NUMERA.Core
 NUMERA.Tests    ──►  NUMERA.Core
+NUMERA.UiSmoke  ──►  NUMERA.Desktop  ──►  NUMERA.Core
 ```
 
 `NUMERA.Core` has zero NuGet dependencies. `NUMERA.Desktop` has zero NuGet dependencies beyond the .NET 8 Windows Desktop shared framework. `NUMERA.Tests` uses xUnit and the Microsoft test SDK only.
@@ -302,9 +305,11 @@ Release scripts and installer sources live in `NUMERA.Packaging/`:
 - `publish-release.sh` / `publish-release.ps1`: test, publish the self-contained single-file `win-x64` executable, create the portable ZIP, build the optional per-user installer when NSIS is available, and write `dist/SHA256SUMS.txt` and `dist/BUILD-MANIFEST.json`.
 - `generate_release_metadata.py` (Python 3 standard library) computes the Linux/macOS checksums and manifest; the PowerShell script writes the same files natively on Windows.
 - Publish properties: `SelfContained=true`, `PublishSingleFile=true`, `IncludeNativeLibrariesForSelfExtract=true`, `EnableCompressionInSingleFile=true`, `DebugType=None`, `DebugSymbols=false`, `PublishReadyToRun=false`. Invariant globalization is not enabled; decimal formatting in the engine is culture-invariant by design. The publish output contains exactly one file: `NUMERA.exe` (about 63 MiB; .NET 8 runtime and WPF native libraries are bundled and self-extracted by the apphost at launch).
-- The portable ZIP contains a top-level `NUMERA-Portable-v1.0.0-win-x64/` folder with `NUMERA.exe`, `README.txt` and `THIRD-PARTY-NOTICES.txt`.
+- The portable ZIP contains a top-level `NUMERA-Portable-v1.0.1-win-x64/` folder with `NUMERA.exe`, `README.txt` and `THIRD-PARTY-NOTICES.txt`.
 - The installer source is `NUMERA.Packaging/installer/NUMERA.nsi` (NSIS 3.x, Unicode, solid LZMA, MUI2). It runs as `asInvoker`, installs per user under `%LOCALAPPDATA%\Programs\NUMERA`, creates Start Menu shortcuts and a `HKCU` uninstall entry, offers an optional Desktop shortcut, and writes `Uninstall.exe`. The uninstaller asks whether to delete `%LOCALAPPDATA%\NUMERA` and keeps user data in silent mode. The installer uses a 32-bit NSIS stub with an x64 OS check; the bundled application is x64.
-- Release executables and the installer are unsigned (no Authenticode certificate); `dist/BUILD-MANIFEST.json` records this. Verification status on the Linux build host is documented in `docs/TEST-REPORT.md`.
+- Release executables and the installer are unsigned (no Authenticode certificate); `dist/BUILD-MANIFEST.json` records this. Verification status on the Linux build host and the Windows CI runner is documented in `docs/TEST-REPORT.md` and `docs/CI-VERIFICATION.md`.
+- Windows verification: `windows-ci.yml` runs build, xUnit tests and `NUMERA.UiSmoke` on `windows-latest`; `verify-release.yml` launch-checks `NUMERA.exe`, silently installs the NSIS setup, launch-checks the installed executable and silently uninstalls, recording the log and desktop captures on `ci-verify`.
+- Resource URIs in views must be absolute pack URIs (for example `Icon="pack://application:,,,/NUMERA;component/Assets/NUMERA.ico"`): WPF resolves relative pack URIs against the view's folder. The 1.0.0 startup crash was caused by the relative `Icon="Assets/NUMERA.ico"` in `Views/MainWindow.xaml`; 1.0.1 fixes it and `NUMERA.UiSmoke` guards against regressions.
 
 ## 13. Extensibility
 

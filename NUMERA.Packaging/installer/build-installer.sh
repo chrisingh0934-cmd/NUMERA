@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dist/NUMERA-Setup-v1.0.0-win-x64.exe from dist/NUMERA.exe with NSIS 3.x.
+# Builds dist/NUMERA-Setup-v1.0.1-win-x64.exe from dist/NUMERA.exe with NSIS 3.x.
 # Usage: MAKENSIS=/path/to/makensis NUMERA.Packaging/installer/build-installer.sh
 set -euo pipefail
 
@@ -17,4 +17,4 @@ fi
 
 cd "$ROOT/NUMERA.Packaging/installer"
 "$MAKENSIS_BIN" -V2 NUMERA.nsi
-echo "Built $ROOT/dist/NUMERA-Setup-v1.0.0-win-x64.exe"
+echo "Built $ROOT/dist/NUMERA-Setup-v1.0.1-win-x64.exe"

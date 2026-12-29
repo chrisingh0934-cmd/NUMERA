@@ -1,4 +1,4 @@
-NUMERA 1.0.0 — Third-Party Notices
+NUMERA 1.0.1 — Third-Party Notices
 ==================================
 
 NUMERA includes the Microsoft .NET 8 runtime and Windows Presentation Foundation (WPF)

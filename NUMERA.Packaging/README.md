@@ -1,6 +1,6 @@
 # NUMERA.Packaging
 
-Release publishing scripts, installer sources, portable-package extras, and metadata generation for NUMERA 1.0.0.
+Release publishing scripts, installer sources, portable-package extras, and metadata generation for NUMERA 1.0.1.
 
 | File | Purpose |
 | --- | --- |

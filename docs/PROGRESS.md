@@ -16,8 +16,12 @@ application on Windows are marked accordingly.
 | 8 | Accessibility and error handling | Complete to static-review level; screen-reader runtime test blocked | 2026-12-29 01:44 |
 | 9 | Comprehensive automated testing | Complete — 299/299 passing | 2026-12-29 01:44 |
 | 10 | Production compilation and packaging | Complete — artifacts built and statically verified | 2026-12-29 01:44 |
-| 11 | Windows executable verification | **Not completed — Linux host has no Windows runtime.** Static verification performed; manual checklist provided | — |
-| 12 | Final release audit and artifact delivery | Complete, with above limitation stated | 2026-12-29 02:06 UTC |
+| 11 | Windows executable verification (1.0.0) | **Failed on the user's Windows 11 PC** — startup crash; reproduced and fixed in the 1.0.1 follow-up | — |
+| 12 | Final release audit and artifact delivery (1.0.0) | Complete, with above limitation stated | 2026-12-29 02:06 UTC |
+| 13 | Reproduce startup crash on Windows CI | Complete — `NUMERA.UiSmoke` reproduced the exact dialog/exception; root cause identified | 2026-12-29 02:19 |
+| 14 | Fix window icon resource and re-run Windows UI smoke | Complete — run `52432790970` PASS (17 checks, 9 renders) | 2026-12-29 02:25 |
+| 15 | Build 1.0.1 artifacts and verify them on Windows | Complete — release verification run `52433770693` PASS (launch, install, uninstall) | 2026-12-29 02:33 |
+| 16 | Publish 1.0.1 release, source, screenshots and docs | Complete | 2026-12-29 02:5x UTC |
 
 ## Checkpoint 1 — Architecture and repository initialization
 
@@ -114,7 +118,11 @@ application on Windows are marked accordingly.
 
 ## Checkpoint 11 — Windows executable verification
 
-**Status: not completed — blocked by the Linux build host.** No Windows 11 machine, VM or Wine runtime was available, so
+> **Update (1.0.1):** this initial limitation was resolved in the follow-up below. The Windows CI runner reproduced the
+> 1.0.0 startup crash, the fix made the WPF UI run and render on Windows, and the packaged executable and installer
+> were launch/install/uninstall verified there.
+
+**Status initially: not completed — blocked by the Linux build host.** No Windows 11 machine, VM or Wine runtime was available, so
 the WPF executable could not be launched, the interface could not be rendered or screenshotted, and the installer
 could not be executed. Per the specification, cross-compiled output is not treated as Windows runtime verification.
 
@@ -135,12 +143,50 @@ Static verification performed instead (all on the final artifacts):
 - Published complete source to the authorized GitHub repository `chrisingh0934-cmd/NUMERA` and created release `v1.0.0` with `NUMERA.exe`, `NUMERA-Portable-v1.0.0-win-x64.zip`, `NUMERA-Setup-v1.0.0-win-x64.exe`, `SHA256SUMS.txt` and `BUILD-MANIFEST.json`.
 - Final status: all checkpoints complete except Checkpoint 11 (Windows runtime verification), which is explicitly blocked on this host and documented. Release is delivered as compiled, statically verified and unit-tested (299/299), pending Windows runtime smoke testing.
 
+## Checkpoint 13 — Reproduce the reported startup crash on Windows CI
+
+- User reported the Windows 11 startup dialog: `NUMERA could not start. Provide value on 'System.Windows.Baml2006.TypeConverterMarkupExtension' threw an exception.` with crash log at `C:\Users\User\AppData\Local\NUMERA\logs\crash.log`. That dialog comes from the `App.OnStartup` catch around `ComposeAndShowMainWindow()`, so application resources had loaded and the failure was inside `MainWindow` construction.
+- Added `NUMERA.UiSmoke` (`net8.0-windows`, console exe, `UseWPF`, references `NUMERA.Desktop`): loads `App.xaml` resources via `App.InitializeComponent()`, builds the same services/`MainViewModel` as the production composition root, constructs and shows `MainWindow`, drives calculations/memory/errors, switches themes, opens panels/dialogs, closes the window and renders `RenderTargetBitmap` PNGs; failed checks or unhandled exceptions return exit code 1.
+- Updated `.github/workflows/windows-ci.yml` to build/run the harness after the build and 299 tests and publish its log/screenshots to the `ci-logs` branch even on failure; the job fails if the harness fails.
+- Windows CI run `52432023046` (commit `7f14bc5c`) reproduced the exact user-visible exception text on `windows-latest`: `XamlParseException` → `TypeConverterMarkupExtension` → `IOException: Cannot locate resource 'views/assets/numera.ico'` at `MainWindow.InitializeComponent()` (`MainWindow.xaml:line 1`).
+- Root cause: `Icon="Assets/NUMERA.ico"` is a relative pack URI resolved against `Views/`, producing `views/assets/numera.ico`; the embedded resource is `Assets/NUMERA.ico`.
+
+## Checkpoint 14 — Fix and verify the WPF UI on Windows
+
+- Changed `NUMERA.Desktop/Views/MainWindow.xaml` to `Icon="pack://application:,,,/NUMERA;component/Assets/NUMERA.ico"` (commit `403e9ee3`).
+- Windows CI run `52432328600`: `MainWindow` loaded, showed at 404 × 620, all panels opened and nine screenshots rendered. The only failure was a harness assertion bug: the display uses the typographic minus U+2212 (`−5`), while the harness compared against ASCII `-5`.
+- Updated the harness to expect U+2212, to force Dark before dark screenshots (default preference is System; the runner's Windows theme is Light), to scroll the Settings `ScrollViewer` inside `SettingsView` (the earlier lookup found the hidden History scroller), to open a Settings ComboBox drop-down, and to assert System theme resolution.
+- Windows CI run `52432790970` (commit `31d614d1`): **success** — build, 299 tests and `NUMERA.UiSmoke` all pass (RESULT: PASS; 17 checks, 9 renders: calculator dark/light, history dark/light, settings light top/lower, settings dark, confirmation, error). Screenshots reviewed and saved under `docs/screenshots/`.
+- Later Windows CI runs on commits `18a99b6e`, `76407271` and `b8a83f0b` also passed build/tests/UI smoke.
+
+## Checkpoint 15 — NUMERA 1.0.1 artifacts and release verification
+
+- Bumped version to 1.0.1: `Directory.Build.props`, `NUMERA.Desktop.csproj` (`FileVersion`/`AssemblyVersion` 1.0.1.0, `InformationalVersion` 1.0.1), `app.manifest`, `MainViewModel.VersionText`, release scripts, metadata generator, `NUMERA.nsi`, portable README/notices, packaging READMEs.
+- Updated the portable `README.txt` verification text and `generate_release_metadata.py` verification flags/notes.
+- Rebuilt with `MAKENSIS=/tmp/nsis-root/usr/bin/makensis NSISDIR=/tmp/nsis-root/usr/share/nsis NUMERA.Packaging/publish-release.sh` on Linux: 299/299 tests; publish produced one file; ZIP and NSIS installer built; checksums/manifest written.
+  - `dist/NUMERA.exe` — 66,149,217 bytes (63.08 MiB), SHA-256 `3175b9a65368a6795b063b88bf302893efd6f4f88e0e42066842de2fc7693195`
+  - `dist/NUMERA-Portable-v1.0.1-win-x64.zip` — 60,551,671 bytes (57.75 MiB), SHA-256 `1e1412437d225a9c296c307d9d14fc8f6219b22460dcbd701ba88c5087e9befa`
+  - `dist/NUMERA-Setup-v1.0.1-win-x64.exe` — 60,019,941 bytes (57.24 MiB), SHA-256 `e2384588bd17c0cdb9bfffa97d00a9dd103cbe1906c49b16a0f251aeccd62324`
+  - `sha256sum -c dist/SHA256SUMS.txt` → all OK; `unzip -l` shows `NUMERA-Portable-v1.0.1-win-x64/{NUMERA.exe,README.txt,THIRD-PARTY-NOTICES.txt}`; installer version strings `NUMERA 1.0.1 Setup`, `1.0.1.0`, `1.0.1`.
+- Added `.github/workflows/verify-release.yml` (`workflow_dispatch`): downloads staged `NUMERA.exe`/setup or release assets, launch-checks the standalone exe (process alive after 10 s, non-zero `MainWindowHandle`, title `NUMERA`, no `crash.log`, best-effort desktop screenshot), silently installs the setup, compares the installed exe SHA-256 with the standalone asset, checks the Start Menu shortcut and HKCU uninstall `DisplayVersion`, launch-checks the installed exe, silently uninstalls and checks exe/shortcut/registry removal; publishes output to `ci-verify`.
+- First verification dispatch `52433635245` failed in the download step (`Invoke-WebRequest`/tmpfiles); the download step was rewritten to resolve tmpfiles links and fetch with `curl`, logging to `download-log.txt`.
+- Verification run `52433770693` (commit `b8a83f0b`): **success / RESULT: PASS** — standalone `NUMERA.exe` hash/size matched, exited=False, title `NUMERA`, window handle present, crashLog=False, screenshot saved; installer silent install exit 0, installed exe hash identical, shortcut present, `DisplayVersion='1.0.1'`, installed launch OK with no crash log, silent uninstall removed exe/shortcut/registry. Logs and screenshots (`real-window.png`, `installed-window.png`) stored on `ci-verify`; `real-window.png` copied to `docs/screenshots/packaged-exe-window.png`.
+- `dist/BUILD-MANIFEST.json` updated after verification: `windowsReleaseExecutableLaunchTested=true`, `installerInstallUninstallTestedOnWindows=true`, `releaseVerification` run `52433770693` PASS, note updated.
+
+## Checkpoint 16 — Documentation, release and delivery of 1.0.1
+
+- Rewrote `README.md`, `docs/RELEASE-NOTES.md`, `docs/TEST-REPORT.md`, `docs/BUILD.md`, `docs/CI-VERIFICATION.md`, `docs/QA-AUDIT.md`; updated `docs/ARCHITECTURE.md`, `docs/CHANGELOG.md`, `docs/PROGRESS.md`; added `docs/screenshots/` with real application captures and the packaged-exe window capture.
+- Marked the GitHub release `v1.0.0` as superseded in its description; kept its assets for history.
+- Published NUMERA 1.0.1 source to `main` and release `v1.0.1` with `NUMERA.exe`, `NUMERA-Portable-v1.0.1-win-x64.zip`, `NUMERA-Setup-v1.0.1-win-x64.exe`, `SHA256SUMS.txt` and the verified `BUILD-MANIFEST.json`.
+- Triggered Windows CI and release verification on the final source state; recorded results in `docs/CI-VERIFICATION.md`.
+
 ## Open items after delivery
 
-- Run the Windows 11 manual verification checklist (`docs/BUILD.md` § 8): launch, visual/theme review, DPI 100–200%, snapping/multi-monitor, keyboard/focus/screen reader, clipboard, CSV dialog, installer install/uninstall with both data options, and measure startup/input/memory performance.
+- Manual checks that CI cannot cover on a physical Windows 11 PC (`docs/BUILD.md` § 8): DPI 100–200%, snapping/multi-monitor, real keyboard/focus/screen-reader walkthrough, clipboard interop, CSV save dialog, interactive installer wizard and data-retention prompt, and startup/input/memory performance measurements.
 - Authenticode-sign `NUMERA.exe` and the installer before wide public distribution, or keep publishing SHA-256 hashes and the unsigned-binary notice.
 - Optional future work: dedicated High Contrast theme, localized keyboard mappings, additional calculator modes, and slightly darker light-theme secondary text if strict WCAG AA is required.
 
 ## Total development duration
 
-**1 h 32 min 41 s** of wall-clock time from 2026-12-29 00:33:26 UTC to the final release audit at 2026-12-29 02:06:07 UTC.
+- **NUMERA 1.0.0:** **1 h 32 min 41 s** of wall-clock time from 2026-12-29 00:33:26 UTC to the final release audit at 2026-12-29 02:06:07 UTC.
+- **NUMERA 1.0.1 follow-up:** about **37 minutes** on 2026-12-29 (roughly 02:10 → 02:47 UTC), covering diagnosis, the Windows UI smoke harness, the fix, the 1.0.1 rebuild, release verification and documentation.

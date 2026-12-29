@@ -1,6 +1,6 @@
 # NUMERA Per-User Installer
 
-`NUMERA.nsi` is the NSIS 3.x source for `NUMERA-Setup-v1.0.0-win-x64.exe`.
+`NUMERA.nsi` is the NSIS 3.x source for `NUMERA-Setup-v1.0.1-win-x64.exe`.
 
 ## What the installer does
 
@@ -28,8 +28,10 @@ MAKENSIS=/path/to/makensis NUMERA.Packaging/installer/build-installer.sh
 ```
 
 Inputs: `../../dist/NUMERA.exe`, `../../NUMERA.Desktop/Assets/NUMERA.ico`, `assets/header.bmp`,
-`assets/welcome.bmp`. Output: `../../dist/NUMERA-Setup-v1.0.0-win-x64.exe`.
+`assets/welcome.bmp`. Output: `../../dist/NUMERA-Setup-v1.0.1-win-x64.exe`.
 
-The installer was compiled with NSIS 3.09 on Linux and its PE metadata, manifest, embedded
-`NUMERA.exe` hash, and generated `Uninstall.exe` were inspected. It has **not** been run on
-Windows in this environment; see `docs/TEST-REPORT.md`.
+The installer is compiled with NSIS 3.09 on Linux and its PE metadata, manifest, embedded
+`NUMERA.exe` hash, and generated `Uninstall.exe` are inspected. The 1.0.1 release pipeline
+also runs the installer on a Windows 11 GitHub Actions runner (silent install, launch of
+the installed executable, silent uninstall); see `docs/CI-VERIFICATION.md` and
+`docs/TEST-REPORT.md` for results.

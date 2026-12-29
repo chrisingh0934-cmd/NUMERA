@@ -154,7 +154,7 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsConfirmationDestructive => _confirmationDestructive;
 
-    public string VersionText => "Version 1.0.0";
+    public string VersionText => "Version 1.0.1";
 
     public ICommand DigitCommand { get; private set; } = null!;
 
