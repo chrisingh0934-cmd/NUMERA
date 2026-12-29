@@ -142,7 +142,14 @@ internal static class Program
         Check(window.ActualWidth >= 344 && window.ActualHeight >= 560,
             $"Window size is {window.ActualWidth:0}x{window.ActualHeight:0}");
         Check(vm.DisplayText == "0", "Initial display is 0 (got '" + vm.DisplayText + "')");
+        Log.Add("Initial theme: preference=" + themeManager.Preference + ", effective=" + themeManager.EffectiveTheme);
 
+        // Explicitly select Dark so the screenshots do not depend on the runner's Windows theme.
+        vm.Settings.Theme = ThemeMode.Dark;
+        Pump(450);
+        Check(themeManager.EffectiveTheme == ThemeMode.Dark, "Dark theme applies when selected");
+
+        // Required arithmetic through the real view model.
         Compute(vm, "2", BinaryOperator.Add, "2", 4);
         Compute(vm, "10", BinaryOperator.Subtract, "15", -5);
         Compute(vm, "12", BinaryOperator.Multiply, "12", 144);
@@ -153,6 +160,7 @@ internal static class Program
         vm.Calculate();
         Check(vm.DisplayText == "0.3", "0.1 + 0.2 = 0.3 (got '" + vm.DisplayText + "')");
 
+        // Percentage, unary operations, repeated equals and memory.
         vm.ClearAll();
         vm.InputDigit(2); vm.InputDigit(0); vm.InputDigit(0);
         vm.ApplyOperator(BinaryOperator.Add);
@@ -175,6 +183,7 @@ internal static class Program
         vm.MemoryRecall();
         Check(vm.DisplayText == "4", "Memory recall returns 4 (got '" + vm.DisplayText + "')");
 
+        // Error state and recovery.
         vm.ClearAll();
         vm.InputDigit(8); vm.ApplyOperator(BinaryOperator.Divide); vm.InputDigit(0); vm.Calculate();
         Check(vm.IsError, "8 / 0 enters an error state");
@@ -183,6 +192,7 @@ internal static class Program
         vm.InputDigit(2);
         Check(!vm.IsError && vm.DisplayText == "2", "Digit entry recovers from an error");
 
+        // Compose a clean showcase state and capture the dark calculator.
         vm.Settings.UseThousandsSeparator = true;
         vm.ClearAll();
         vm.InputDigit(1); vm.InputDigit(2); vm.ApplyOperator(BinaryOperator.Multiply);
@@ -190,6 +200,7 @@ internal static class Program
         Pump(200);
         Render(window, "01-calculator-dark.png");
 
+        // History panel (dark).
         vm.ShowHistory();
         Pump(450);
         Check(vm.IsHistoryOpen, "History panel is open");
@@ -197,25 +208,31 @@ internal static class Program
         vm.ClosePanel();
         Pump(300);
 
+        // Light calculator.
         vm.Settings.Theme = ThemeMode.Light;
         Pump(450);
+        Check(themeManager.EffectiveTheme == ThemeMode.Light, "Light theme applies when selected");
         Render(window, "03-calculator-light.png");
 
+        // History panel (light).
         vm.ShowHistory();
         Pump(450);
         Render(window, "04-history-light.png");
         vm.ClosePanel();
         Pump(300);
 
+        // Settings panel (light, top and lower part).
         vm.ShowSettings();
         Pump(450);
         Check(vm.IsSettingsOpen, "Settings panel is open");
         Render(window, "06-settings-light-top.png");
-        ScrollViewer? settingsScroller = FindDescendant<ScrollViewer>(window);
+        DependencyObject? settingsView = window.FindName("SettingsView") as DependencyObject;
+        ScrollViewer? settingsScroller = settingsView is null ? null : FindDescendant<ScrollViewer>(settingsView);
         if (settingsScroller is not null)
         {
             settingsScroller.ScrollToVerticalOffset(settingsScroller.ScrollableHeight);
             Pump(250);
+            Log.Add($"Settings scrolled to {settingsScroller.VerticalOffset:0.#} of {settingsScroller.ScrollableHeight:0.#}");
             Render(window, "07-settings-light-lower.png");
         }
         else
@@ -223,6 +240,23 @@ internal static class Program
             Log.Add("No ScrollViewer found for the settings lower screenshot");
         }
 
+        // Open the first settings drop-down to exercise the ComboBox template and popup.
+        ComboBox? settingsCombo = settingsView is null ? null : FindDescendant<ComboBox>(settingsView);
+        if (settingsCombo is not null)
+        {
+            settingsScroller?.ScrollToVerticalOffset(0);
+            settingsCombo.IsDropDownOpen = true;
+            Pump(250);
+            Log.Add("ComboBox drop-down opened; items=" + settingsCombo.Items.Count);
+            settingsCombo.IsDropDownOpen = false;
+            Pump(150);
+        }
+        else
+        {
+            Log.Add("No ComboBox found in the settings panel");
+        }
+
+        // Confirmation dialog on top of settings.
         vm.RequestResetPreferencesCommand.Execute(null);
         Pump(300);
         Check(vm.IsConfirmationOpen, "Reset confirmation is open");
@@ -232,6 +266,7 @@ internal static class Program
         vm.ClosePanel();
         Pump(300);
 
+        // Settings panel in dark theme.
         vm.Settings.Theme = ThemeMode.Dark;
         Pump(400);
         vm.ShowSettings();
@@ -240,9 +275,12 @@ internal static class Program
         vm.ClosePanel();
         Pump(250);
 
+        // System theme preference resolves and applies.
         vm.Settings.Theme = ThemeMode.System;
         Pump(350);
         Log.Add("STEP OK: System theme resolved to " + themeManager.EffectiveTheme);
+        Check(themeManager.EffectiveTheme == ThemeManager.ResolveEffective(ThemeMode.System),
+            "System theme matches the Windows app theme");
 
         window.Close();
         Pump(150);
@@ -267,7 +305,8 @@ internal static class Program
         }
 
         vm.Calculate();
-        string expectedText = expected.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        // The display uses the typographic minus sign U+2212 for negative numbers.
+        string expectedText = expected.ToString(System.Globalization.CultureInfo.InvariantCulture).Replace('-', '\u2212');
         Check(vm.DisplayText == expectedText,
             $"{left} {op} {right} = {expectedText} (got '{vm.DisplayText}')");
     }
