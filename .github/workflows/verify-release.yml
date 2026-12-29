@@ -1,0 +1,255 @@
+name: Verify release assets (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version under test (for example 1.0.1)"
+        required: true
+        default: "1.0.1"
+      exe_url:
+        description: "HTTPS URL of NUMERA.exe to verify (used before the release is published)"
+        required: false
+        default: ""
+      installer_url:
+        description: "HTTPS URL of the setup executable to verify (used before the release is published)"
+        required: false
+        default: ""
+      release_tag:
+        description: "Release tag to download assets from (used after the release is published; ignored when URLs are given)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Download assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          EXE_URL: ${{ inputs.exe_url }}
+          INSTALLER_URL: ${{ inputs.installer_url }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force verify-assets | Out-Null
+          New-Item -ItemType Directory -Force verify-output | Out-Null
+          if ($EXE_URL) {
+            Invoke-WebRequest -Uri $EXE_URL -OutFile verify-assets\NUMERA.exe -UseBasicParsing
+          } elseif ($RELEASE_TAG) {
+            gh release download $RELEASE_TAG --pattern NUMERA.exe --dir verify-assets --clobber
+          } else {
+            throw "Provide exe_url or release_tag."
+          }
+          if ($INSTALLER_URL) {
+            Invoke-WebRequest -Uri $INSTALLER_URL -OutFile verify-assets\setup.exe -UseBasicParsing
+          } elseif ($RELEASE_TAG) {
+            $setupName = "NUMERA-Setup-$RELEASE_TAG-win-x64.exe"
+            gh release download $RELEASE_TAG --pattern $setupName --dir verify-assets --clobber
+            if (-not (Test-Path "verify-assets\setup.exe")) {
+              Move-Item "verify-assets\$setupName" "verify-assets\setup.exe"
+            }
+          }
+          Get-ChildItem verify-assets | Format-Table Name, Length -AutoSize
+
+      - name: Launch-check NUMERA.exe and the installer
+        id: verify
+        continue-on-error: true
+        shell: pwsh
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $log = [System.Collections.Generic.List[string]]::new()
+          $script:failures = 0
+          $outDir = Join-Path (Get-Location) "verify-output"
+          $shortcutPath = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\NUMERA\NUMERA.lnk"
+          $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NUMERA"
+
+          function Add-Log([string]$message) {
+            $script:log.Add($message)
+            Write-Host $message
+          }
+          function Add-Failure([string]$message) {
+            $script:failures++
+            Add-Log "FAIL: $message"
+          }
+          function Reset-NumeraData {
+            $dataDir = Join-Path $env:LOCALAPPDATA "NUMERA"
+            if (Test-Path $dataDir) {
+              Remove-Item $dataDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }
+          function Test-NumeraProcess {
+            param([string]$ExePath, [string]$Name, [string]$ScreenshotPath)
+            Reset-NumeraData
+            $crashLogPath = Join-Path $env:LOCALAPPDATA "NUMERA\logs\crash.log"
+            $proc = Start-Process -FilePath $ExePath -PassThru
+            Start-Sleep -Seconds 10
+            $proc.Refresh()
+            $exited = $proc.HasExited
+            $title = ""
+            $handle = 0
+            if (-not $exited) {
+              $title = $proc.MainWindowTitle
+              $handle = $proc.MainWindowHandle
+            }
+            $crashExists = Test-Path $crashLogPath
+            Add-Log "launch[$Name]: exited=$exited title='$title' windowHandle=$handle crashLog=$crashExists"
+            if ($crashExists) {
+              $crashText = Get-Content $crashLogPath -Raw -ErrorAction SilentlyContinue
+              if ($null -eq $crashText) { $crashText = "" }
+              Add-Log ("crashLog (first 1800 chars): " + $crashText.Substring(0, [Math]::Min(1800, $crashText.Length)))
+            }
+            if ($exited) {
+              Add-Failure "$Name exited during startup (exit code $($proc.ExitCode))"
+              return
+            }
+            if ($crashExists) { Add-Failure "$Name wrote a crash log during startup" }
+            if ($title -ne "NUMERA") { Add-Failure "$Name window title is '$title', expected 'NUMERA'" }
+            if ($handle -eq 0) { Add-Failure "$Name has no visible main window" }
+
+            try {
+              try { Add-Type -AssemblyName System.Drawing.Common -ErrorAction Stop } catch { Add-Type -AssemblyName System.Drawing }
+              if (-not ("NativeWin" -as [type])) {
+                Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class NativeWin {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+          }
+          "@
+              }
+              [NativeWin]::SetForegroundWindow($handle) | Out-Null
+              Start-Sleep -Milliseconds 900
+              $rect = New-Object NativeWin+RECT
+              if ([NativeWin]::GetWindowRect($handle, [ref]$rect)) {
+                $width = $rect.Right - $rect.Left
+                $height = $rect.Bottom - $rect.Top
+                if ($width -gt 0 -and $height -gt 0) {
+                  $bitmap = New-Object System.Drawing.Bitmap($width, $height)
+                  $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                  $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, (New-Object System.Drawing.Size($width, $height)))
+                  $graphics.Dispose()
+                  $bitmap.Save($ScreenshotPath, [System.Drawing.Imaging.ImageFormat]::Png)
+                  $bitmap.Dispose()
+                  Add-Log "screenshot[$Name]: saved $(Split-Path -Leaf $ScreenshotPath) (${width}x${height} px)"
+                }
+              }
+            } catch {
+              Add-Log "screenshot[$Name]: skipped ($($_.Exception.Message))"
+            }
+
+            $proc.CloseMainWindow() | Out-Null
+            if (-not $proc.WaitForExit(6000)) {
+              Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+
+          Add-Log ("OS: " + [System.Environment]::OSVersion.VersionString + " | 64-bit: " + [Environment]::Is64BitOperatingSystem)
+          Add-Log ("Expected version: " + $env:EXPECTED_VERSION)
+
+          $exePath = (Resolve-Path "verify-assets\NUMERA.exe").Path
+          $exeHash = (Get-FileHash $exePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          Add-Log "asset[standalone]: NUMERA.exe bytes=$((Get-Item $exePath).Length) sha256=$exeHash"
+          Test-NumeraProcess -ExePath $exePath -Name "standalone" -ScreenshotPath (Join-Path $outDir "real-window.png")
+
+          $setupPath = Join-Path (Get-Location) "verify-assets\setup.exe"
+          if (Test-Path $setupPath) {
+            $setupHash = (Get-FileHash $setupPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            Add-Log "asset[installer]: setup.exe bytes=$((Get-Item $setupPath).Length) sha256=$setupHash"
+            Reset-NumeraData
+            $install = Start-Process -FilePath $setupPath -ArgumentList "/S" -PassThru -Wait
+            Start-Sleep -Seconds 3
+            Add-Log "installer: silent install exit code=$($install.ExitCode)"
+            if ($install.ExitCode -ne 0) { Add-Failure "installer exited with code $($install.ExitCode)" }
+
+            $installDir = Join-Path $env:LOCALAPPDATA "Programs\NUMERA"
+            $installedExe = Join-Path $installDir "NUMERA.exe"
+            $uninstaller = Join-Path $installDir "Uninstall.exe"
+            if (Test-Path $installedExe) {
+              $installedHash = (Get-FileHash $installedExe -Algorithm SHA256).Hash.ToLowerInvariant()
+              Add-Log "installer: installed exe bytes=$((Get-Item $installedExe).Length) sha256=$installedHash"
+              if ($installedHash -ne $exeHash) { Add-Failure "installed NUMERA.exe differs from the standalone asset" }
+            } else {
+              Add-Failure "installed NUMERA.exe was not found in $installDir"
+            }
+            if (Test-Path $shortcutPath) {
+              Add-Log "installer: Start Menu shortcut present"
+            } else {
+              Add-Failure "Start Menu shortcut was not created at $shortcutPath"
+            }
+            $displayVersion = (Get-ItemProperty -Path $uninstallKey -ErrorAction SilentlyContinue).DisplayVersion
+            Add-Log "installer: uninstall registry DisplayVersion='$displayVersion'"
+            if ($displayVersion -ne $env:EXPECTED_VERSION) {
+              Add-Failure "uninstall entry DisplayVersion is '$displayVersion', expected '$($env:EXPECTED_VERSION)'"
+            }
+
+            if (Test-Path $installedExe) {
+              Test-NumeraProcess -ExePath $installedExe -Name "installed" -ScreenshotPath (Join-Path $outDir "installed-window.png")
+            }
+
+            if (Test-Path $uninstaller) {
+              $uninstall = Start-Process -FilePath $uninstaller -ArgumentList "/S" -PassThru
+              $uninstall.WaitForExit(30000) | Out-Null
+              $deadline = (Get-Date).AddSeconds(25)
+              while ((Get-Date) -lt $deadline -and ((Test-Path $installedExe) -or (Test-Path $uninstallKey))) {
+                Start-Sleep -Milliseconds 500
+              }
+              Add-Log "uninstaller: exeStillPresent=$(Test-Path $installedExe) shortcutStillPresent=$(Test-Path $shortcutPath) registryKeyStillPresent=$(Test-Path $uninstallKey)"
+              if (Test-Path $installedExe) { Add-Failure "installed NUMERA.exe still present after silent uninstall" }
+              if (Test-Path $shortcutPath) { Add-Failure "Start Menu shortcut still present after silent uninstall" }
+              if (Test-Path $uninstallKey) { Add-Failure "uninstall registry key still present after silent uninstall" }
+            } else {
+              Add-Failure "uninstaller was not found at $uninstaller"
+            }
+          } else {
+            Add-Log "installer: no setup executable supplied; skipped installer checks"
+          }
+
+          if ($script:failures -eq 0) {
+            Add-Log "RESULT: PASS"
+          } else {
+            Add-Log "RESULT: FAIL ($($script:failures) failure(s))"
+          }
+          $log | Out-File -FilePath (Join-Path $outDir "verify-log.txt") -Encoding utf8
+          Get-ChildItem $outDir | Format-Table Name, Length -AutoSize
+          if ($script:failures -ne 0) { exit 1 }
+
+      - name: Publish verification output to ci-verify branch
+        if: always()
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p verify-output
+          if [ ! -f verify-output/verify-log.txt ]; then
+            echo "No verify-log.txt was produced by the verification step." > verify-output/verify-log.txt
+          fi
+          {
+            echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} commit ${GITHUB_SHA}"
+            echo "version=${{ inputs.version }} release_tag=${{ inputs.release_tag }}"
+            echo "exe_url_set=${{ inputs.exe_url != '' }} installer_url_set=${{ inputs.installer_url != '' }}"
+          } > verify-output/run.txt
+          rm -rf /tmp/ci-verify && mkdir -p /tmp/ci-verify && cd /tmp/ci-verify
+          git init -q
+          git checkout -q -b ci-verify
+          cp -r "$GITHUB_WORKSPACE/verify-output/." .
+          ls -l
+          git add -A
+          git -c user.name="NUMERA CI" -c user.email="numera-ci@users.noreply.github.com" commit -q -m "ci: release verification output for run ${GITHUB_RUN_ID}" || true
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin ci-verify
+
+      - name: Fail when verification failed
+        if: steps.verify.outcome != 'success'
+        run: exit 1
