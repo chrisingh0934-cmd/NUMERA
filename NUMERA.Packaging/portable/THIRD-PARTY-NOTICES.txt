@@ -1,0 +1,48 @@
+NUMERA 1.0.0 — Third-Party Notices
+==================================
+
+NUMERA includes the Microsoft .NET 8 runtime and Windows Presentation Foundation (WPF)
+so that NUMERA.exe can run without a separate runtime installation.
+
+.NET Runtime and WPF
+--------------------
+Copyright (c) .NET Foundation and Contributors
+Source: https://github.com/dotnet/runtime and https://github.com/dotnet/wpf
+License: MIT
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+NSIS (installer only)
+---------------------
+The optional Windows installer was generated with the Nullsoft Scriptable Install System
+(NSIS) 3.09. The NSIS installer stub is distributed under the zlib license.
+Source: https://nsis.sourceforge.io/
+
+xUnit (test project only; not distributed with NUMERA)
+-------------------------------------------------------
+The automated test project uses xUnit, Microsoft.NET.Test.Sdk, and xunit.runner.visualstudio
+under their respective licenses (Apache License 2.0 and MIT). These packages are not part
+of the distributed executable or portable package.
+
+Preview typeface (documentation artwork only; not distributed)
+---------------------------------------------------------------
+The documentation design-reference images and installer artwork were rendered with the
+open-source Selawik typeface (SIL Open Font License 1.1) as a visual stand-in for Segoe UI
+Variable. No font files are included in NUMERA or in its release artifacts. The application
+uses Segoe UI Variable, Segoe UI, or a system fallback installed on Windows.
