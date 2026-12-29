@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Generated release artifacts (published separately)
+dist/*
+!dist/.gitkeep
+
+# IDE and user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Local tooling
+node_modules/
+tools/
+.numera_start
+
+# Local crash logs or data files
+*.log

@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NUMERA.Core", "NUMERA.Core\NUMERA.Core.csproj", "{8430CB13-AE3E-4AA2-9A18-6F05809838E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NUMERA.Desktop", "NUMERA.Desktop\NUMERA.Desktop.csproj", "{AE2543E7-BA6C-4D9A-8A4E-C61255322F14}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NUMERA.Tests", "NUMERA.Tests\NUMERA.Tests.csproj", "{2B304C77-C000-471A-B1E1-9DBBBF3ABDB9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8430CB13-AE3E-4AA2-9A18-6F05809838E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8430CB13-AE3E-4AA2-9A18-6F05809838E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8430CB13-AE3E-4AA2-9A18-6F05809838E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8430CB13-AE3E-4AA2-9A18-6F05809838E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE2543E7-BA6C-4D9A-8A4E-C61255322F14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE2543E7-BA6C-4D9A-8A4E-C61255322F14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE2543E7-BA6C-4D9A-8A4E-C61255322F14}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE2543E7-BA6C-4D9A-8A4E-C61255322F14}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2B304C77-C000-471A-B1E1-9DBBBF3ABDB9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B304C77-C000-471A-B1E1-9DBBBF3ABDB9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B304C77-C000-471A-B1E1-9DBBBF3ABDB9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B304C77-C000-471A-B1E1-9DBBBF3ABDB9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

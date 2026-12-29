@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Numera.Core</RootNamespace>
+    <AssemblyName>NUMERA.Core</AssemblyName>
+    <Description>NUMERA calculation engine, formatting, persistence and application state.</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>
