@@ -227,7 +227,7 @@ public class HistoryServiceTests
 
         Assert.False(result.Success);
         Assert.Empty(service.Entries);
-        Assert.NotEmpty(result.Message);
+        Assert.False(string.IsNullOrWhiteSpace(result.Message));
         Assert.Single(Directory.GetFiles(temp.Path, "history.json.corrupt-*"));
         Assert.False(File.Exists(service.HistoryFilePath));
     }

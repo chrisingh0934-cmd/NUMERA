@@ -201,14 +201,13 @@ public class CalculatorEngineTests
     }
 
     [Theory]
-    [InlineData(BinaryOperator.Add, BinaryOperator.Multiply, "5 + × 3 =", "15", "5 × 3 =")]
-    [InlineData(BinaryOperator.Add, BinaryOperator.Add, "5 + + 3 =", "8", "5 + 3 =")]
-    [InlineData(BinaryOperator.Multiply, BinaryOperator.Divide, "5 × ÷ 3 =", "1.6666666667", "5 ÷ 3 =")]
-    [InlineData(BinaryOperator.Subtract, BinaryOperator.Multiply, "5 − × 3 =", "15", "5 × 3 =")]
+    [InlineData(BinaryOperator.Add, BinaryOperator.Multiply, "15", "5 × 3 =")]
+    [InlineData(BinaryOperator.Add, BinaryOperator.Add, "8", "5 + 3 =")]
+    [InlineData(BinaryOperator.Multiply, BinaryOperator.Divide, "1.6666666667", "5 ÷ 3 =")]
+    [InlineData(BinaryOperator.Subtract, BinaryOperator.Multiply, "15", "5 × 3 =")]
     public void RepeatedOperator_ReplacesPendingOperatorWithoutEvaluating(
         BinaryOperator firstOperator,
         BinaryOperator replacement,
-        string sequence,
         string expected,
         string expectedExpression)
     {

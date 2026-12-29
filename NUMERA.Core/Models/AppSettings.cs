@@ -13,7 +13,7 @@ public static class WindowMetrics
     public const double DefaultWidth = 404;
     public const double DefaultHeight = 620;
     public const double MinWidth = 344;
-    public const double MinHeight = 548;
+    public const double MinHeight = 560;
     public const double MaxReasonableSize = 10000;
 }
 
