@@ -28,7 +28,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Download assets
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -36,35 +36,49 @@ jobs:
           INSTALLER_URL: ${{ inputs.installer_url }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          $ErrorActionPreference = "Stop"
-          New-Item -ItemType Directory -Force verify-assets | Out-Null
-          New-Item -ItemType Directory -Force verify-output | Out-Null
-          function Get-Asset([string]$Url, [string]$OutFile) {
-            if ($Url -match '^https://tmpfiles\.org/(?!dl/|api/)') {
-              $page = Invoke-WebRequest -Uri $Url -UseBasicParsing -Headers @{ "User-Agent" = "Mozilla/5.0" }
-              $match = [regex]::Match($page.Content, 'https://tmpfiles\.org/dl/[^"''<> ]+')
-              if (-not $match.Success) { throw "Could not find a direct download link on $Url" }
-              $Url = $match.Value
-            }
-            Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -Headers @{ "User-Agent" = "Mozilla/5.0" }
+          set -euo pipefail
+          mkdir -p verify-assets verify-output
+          exec > >(tee verify-output/download-log.txt) 2>&1
+
+          fetch_url() {
+            local url="$1" out="$2" page link
+            if [[ "$url" == *"tmpfiles.org/dl/"* ]]; then
+              link="$url"
+            elif [[ "$url" == *"tmpfiles.org/"* ]]; then
+              page="$(curl -fsSL --retry 3 -A 'Mozilla/5.0' "$url")"
+              link="$(printf '%s' "$page" | grep -o 'https://tmpfiles.org/dl/[^"]*' | head -1 || true)"
+              if [ -z "$link" ]; then
+                echo "ERROR: no direct tmpfiles download link found on $url"
+                return 1
+              fi
+            else
+              link="$url"
+            fi
+            echo "Downloading $out ($(basename "$link"))"
+            curl -fL --retry 3 --retry-delay 2 -A 'Mozilla/5.0' -o "$out" "$link"
           }
-          if ($EXE_URL) {
-            Get-Asset -Url $EXE_URL -OutFile verify-assets\NUMERA.exe
-          } elseif ($RELEASE_TAG) {
-            gh release download $RELEASE_TAG --pattern NUMERA.exe --dir verify-assets --clobber
-          } else {
-            throw "Provide exe_url or release_tag."
-          }
-          if ($INSTALLER_URL) {
-            Get-Asset -Url $INSTALLER_URL -OutFile verify-assets\setup.exe
-          } elseif ($RELEASE_TAG) {
-            $setupName = "NUMERA-Setup-$RELEASE_TAG-win-x64.exe"
-            gh release download $RELEASE_TAG --pattern $setupName --dir verify-assets --clobber
-            if (-not (Test-Path "verify-assets\setup.exe")) {
-              Move-Item "verify-assets\$setupName" "verify-assets\setup.exe"
-            }
-          }
-          Get-ChildItem verify-assets | Format-Table Name, Length -AutoSize
+
+          if [ -n "$EXE_URL" ]; then
+            fetch_url "$EXE_URL" verify-assets/NUMERA.exe
+          elif [ -n "$RELEASE_TAG" ]; then
+            gh release download "$RELEASE_TAG" --pattern NUMERA.exe --dir verify-assets --clobber
+          else
+            echo "ERROR: provide exe_url or release_tag"
+            exit 1
+          fi
+
+          if [ -n "$INSTALLER_URL" ]; then
+            fetch_url "$INSTALLER_URL" verify-assets/setup.exe
+          elif [ -n "$RELEASE_TAG" ]; then
+            setup_name="NUMERA-Setup-${RELEASE_TAG}-win-x64.exe"
+            gh release download "$RELEASE_TAG" --pattern "$setup_name" --dir verify-assets --clobber
+            if [ ! -f verify-assets/setup.exe ]; then
+              mv "verify-assets/$setup_name" verify-assets/setup.exe
+            fi
+          fi
+
+          ls -l verify-assets
+          sha256sum verify-assets/* 2>/dev/null || true
 
       - name: Launch-check NUMERA.exe and the installer
         id: verify
@@ -243,6 +257,9 @@ jobs:
           mkdir -p verify-output
           if [ ! -f verify-output/verify-log.txt ]; then
             echo "No verify-log.txt was produced by the verification step." > verify-output/verify-log.txt
+          fi
+          if [ -f verify-output/download-log.txt ]; then
+            echo "download-log.txt present ($(wc -c < verify-output/download-log.txt) bytes)"
           fi
           {
             echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} commit ${GITHUB_SHA}"
