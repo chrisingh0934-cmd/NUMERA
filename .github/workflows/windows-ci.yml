@@ -1,0 +1,57 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build solution (Release)
+        run: dotnet build NUMERA.sln -c Release --nologo -v minimal
+      - name: Run automated tests
+        run: dotnet test NUMERA.Tests/NUMERA.Tests.csproj -c Release --no-build --nologo -v minimal
+      - name: Build UI smoke harness
+        run: dotnet build NUMERA.UiSmoke/NUMERA.UiSmoke.csproj -c Release --nologo -v minimal
+      - name: Run UI smoke harness
+        id: smoke
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ci-ui-smoke | Out-Null
+          & .\NUMERA.UiSmoke\bin\Release\net8.0-windows\NUMERA.UiSmoke.exe --out ci-ui-smoke 2>&1 | Tee-Object -FilePath ci-ui-smoke\console.txt
+          $code = $LASTEXITCODE
+          Add-Content -Path ci-ui-smoke\console.txt -Value "EXIT_CODE=$code"
+          exit $code
+      - name: Publish UI smoke diagnostics to ci-logs branch
+        if: always()
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p ci-ui-smoke
+          echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} commit ${GITHUB_SHA}" > ci-ui-smoke/run.txt
+          rm -rf /tmp/ci-logs && mkdir -p /tmp/ci-logs && cd /tmp/ci-logs
+          git init -q
+          git checkout -q -b ci-logs
+          cp -r "$GITHUB_WORKSPACE/ci-ui-smoke/." .
+          ls -l
+          git add -A
+          git -c user.name="NUMERA CI" -c user.email="numera-ci@users.noreply.github.com" commit -q -m "ci: UI smoke output for ${GITHUB_SHA}" || true
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin ci-logs
+      - name: Fail when the UI smoke harness failed
+        if: steps.smoke.outcome != 'success'
+        run: exit 1
