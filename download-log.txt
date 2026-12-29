@@ -1,0 +1,5 @@
+total 123216
+-rwxr-xr-x 1 runneradmin 197121 66149217 Dec 29 02:43 NUMERA.exe
+-rwxr-xr-x 1 runneradmin 197121 60019941 Dec 29 02:43 setup.exe
+3175b9a65368a6795b063b88bf302893efd6f4f88e0e42066842de2fc7693195 *verify-assets/NUMERA.exe
+e2384588bd17c0cdb9bfffa97d00a9dd103cbe1906c49b16a0f251aeccd62324 *verify-assets/setup.exe

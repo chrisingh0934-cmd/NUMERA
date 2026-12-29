@@ -1,0 +1,14 @@
+OS: Microsoft Windows NT 10.0.26100.0 | 64-bit: True
+Expected version: 1.0.1
+asset[standalone]: NUMERA.exe bytes=66149217 sha256=3175b9a65368a6795b063b88bf302893efd6f4f88e0e42066842de2fc7693195
+launch[standalone]: exited=False title='NUMERA' windowHandle=327708 crashLog=False
+screenshot[standalone]: saved real-window.png (404x620 px)
+asset[installer]: setup.exe bytes=60019941 sha256=e2384588bd17c0cdb9bfffa97d00a9dd103cbe1906c49b16a0f251aeccd62324
+installer: silent install exit code=0
+installer: installed exe bytes=66149217 sha256=3175b9a65368a6795b063b88bf302893efd6f4f88e0e42066842de2fc7693195
+installer: Start Menu shortcut present
+installer: uninstall registry DisplayVersion='1.0.1'
+launch[installed]: exited=False title='NUMERA' windowHandle=327754 crashLog=False
+screenshot[installed]: saved installed-window.png (404x620 px)
+uninstaller: exeStillPresent=False shortcutStillPresent=False registryKeyStillPresent=False
+RESULT: PASS
