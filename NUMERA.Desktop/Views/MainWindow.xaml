@@ -18,7 +18,7 @@
         Background="{DynamicResource WindowBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
         FontFamily="{StaticResource AppFontFamily}"
-        Icon="Assets/NUMERA.ico"
+        Icon="pack://application:,,,/NUMERA;component/Assets/NUMERA.ico"
         WindowStartupLocation="Manual"
         Topmost="{Binding IsPinned}"
         UseLayoutRounding="True"
