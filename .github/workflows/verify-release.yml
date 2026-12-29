@@ -39,15 +39,24 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force verify-assets | Out-Null
           New-Item -ItemType Directory -Force verify-output | Out-Null
+          function Get-Asset([string]$Url, [string]$OutFile) {
+            if ($Url -match '^https://tmpfiles\.org/(?!dl/|api/)') {
+              $page = Invoke-WebRequest -Uri $Url -UseBasicParsing -Headers @{ "User-Agent" = "Mozilla/5.0" }
+              $match = [regex]::Match($page.Content, 'https://tmpfiles\.org/dl/[^"''<> ]+')
+              if (-not $match.Success) { throw "Could not find a direct download link on $Url" }
+              $Url = $match.Value
+            }
+            Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -Headers @{ "User-Agent" = "Mozilla/5.0" }
+          }
           if ($EXE_URL) {
-            Invoke-WebRequest -Uri $EXE_URL -OutFile verify-assets\NUMERA.exe -UseBasicParsing
+            Get-Asset -Url $EXE_URL -OutFile verify-assets\NUMERA.exe
           } elseif ($RELEASE_TAG) {
             gh release download $RELEASE_TAG --pattern NUMERA.exe --dir verify-assets --clobber
           } else {
             throw "Provide exe_url or release_tag."
           }
           if ($INSTALLER_URL) {
-            Invoke-WebRequest -Uri $INSTALLER_URL -OutFile verify-assets\setup.exe -UseBasicParsing
+            Get-Asset -Url $INSTALLER_URL -OutFile verify-assets\setup.exe
           } elseif ($RELEASE_TAG) {
             $setupName = "NUMERA-Setup-$RELEASE_TAG-win-x64.exe"
             gh release download $RELEASE_TAG --pattern $setupName --dir verify-assets --clobber
@@ -237,7 +246,7 @@ jobs:
           fi
           {
             echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} commit ${GITHUB_SHA}"
-            echo "version=${{ inputs.version }} release_tag=${{ inputs.release_tag }}"
+            echo "inputs version=${{ inputs.version }} release_tag=${{ inputs.release_tag }}"
             echo "exe_url_set=${{ inputs.exe_url != '' }} installer_url_set=${{ inputs.installer_url != '' }}"
           } > verify-output/run.txt
           rm -rf /tmp/ci-verify && mkdir -p /tmp/ci-verify && cd /tmp/ci-verify
